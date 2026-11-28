@@ -4,6 +4,7 @@ import dev.xkmc.l2library.init.events.GeneralEventHandler;
 import dev.xkmc.youkaishomecoming.compat.curios.CuriosManager;
 import dev.xkmc.youkaishomecoming.content.block.variants.LeftClickBlock;
 import dev.xkmc.youkaishomecoming.content.capability.FrogGodCapability;
+import dev.xkmc.youkaishomecoming.content.capability.GrazeCapability;
 import dev.xkmc.youkaishomecoming.content.capability.GrazeHelper;
 import dev.xkmc.youkaishomecoming.content.capability.KoishiAttackCapability;
 import dev.xkmc.danmakuapi.api.DanmakuDamageEvent;
@@ -12,6 +13,7 @@ import dev.xkmc.danmakuapi.api.DanmakuUseEvent;
 import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.danmakuapi.content.item.DanmakuItem;
 import dev.xkmc.danmakuapi.content.item.LaserItem;
+import dev.xkmc.danmakuapi.init.DanmakuAPI;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.RumiaEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.youkaishomecoming.content.item.curio.hat.FlyingToken;
@@ -25,6 +27,7 @@ import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
 import dev.xkmc.youkaishomecoming.init.data.YHTagGen;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.ShieldBlockEvent;
@@ -49,6 +53,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(modid = YoukaisHomecoming.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class GeneralEventHandlers {
@@ -150,6 +155,22 @@ public class GeneralEventHandlers {
 		}
 	}
 
+	/**
+	 * Applies the host's danmaku targeting rules on the actual hit. The library filters player
+	 * danmaku with {@code GrazeHelper.shouldPlayerHurt}, which only knows generic ally/mob rules;
+	 * starting a graze session and limiting hits to valid targets during a session used to happen
+	 * in {@code IYHDanmaku.hurtTarget}. That hook moved into the library, so it has to be
+	 * reconnected here.
+	 */
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public static void onDanmakuAttack(LivingAttackEvent event) {
+		if (!(event.getSource().getDirectEntity() instanceof IDanmakuEntity)) return;
+		if (!(event.getSource().getEntity() instanceof Player player)) return;
+		if (!GrazeCapability.HOLDER.get(player).shouldHurt(event.getEntity())) {
+			event.setCanceled(true);
+		}
+	}
+
 	@SubscribeEvent
 	public static void startTracking(PlayerEvent.StartTracking event) {
 		if (event.getTarget() instanceof Frog frog) {
@@ -194,6 +215,10 @@ public class GeneralEventHandlers {
 
 	@SubscribeEvent
 	public static void onDanmakuUse(DanmakuUseEvent event) {
+		// The hat/effect rule is host policy for the library's preset danmaku. Danmaku items from
+		// other mods (for example GensokyoLegacy's coin, dagger, or trident) define their own use
+		// rules and must not inherit this gate.
+		if (!isLibraryDanmaku(event.getStack())) return;
 		Player player = event.getPlayer();
 		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
 		if (!head.is(YHTagGen.TOUHOU_HAT) && !player.getAbilities().instabuild &&
@@ -210,6 +235,15 @@ public class GeneralEventHandlers {
 				event.setConsume(false);
 			}
 		}
+	}
+
+	/**
+	 * Whether the stack is one of the library's own danmaku items. Only those are subject to the
+	 * host's hat/character rule; danmaku items registered by other mods keep their own rules.
+	 */
+	private static boolean isLibraryDanmaku(ItemStack stack) {
+		ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+		return id != null && id.getNamespace().equals(DanmakuAPI.MODID);
 	}
 
 	@SubscribeEvent

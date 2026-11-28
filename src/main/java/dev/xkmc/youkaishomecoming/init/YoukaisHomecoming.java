@@ -18,6 +18,7 @@ import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.TLMCompat;
 import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.TLMRegistries;
 import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.fairy.FairySpellCards;
 import dev.xkmc.youkaishomecoming.content.capability.*;
+import dev.xkmc.youkaishomecoming.content.capability.GrazeHelper.GrazeToClient;
 import dev.xkmc.youkaishomecoming.content.entity.misc.FairyIce;
 import dev.xkmc.youkaishomecoming.content.entity.misc.FrozenFrog;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.CombatToClient;
@@ -26,6 +27,7 @@ import dev.xkmc.youkaishomecoming.content.item.fluid.YHFluidHandler;
 import dev.xkmc.youkaishomecoming.content.pot.table.food.YHSushi;
 import dev.xkmc.youkaishomecoming.content.pot.table.item.ModelIngredientData;
 import dev.xkmc.youkaishomecoming.content.pot.table.item.TableItemManager;
+import dev.xkmc.danmakuapi.api.GrazeHelper;
 import dev.xkmc.danmakuapi.content.custom.screen.SpellSetToServer;
 import dev.xkmc.youkaishomecoming.content.spell.game.TouhouSpellCards;
 import dev.xkmc.youkaishomecoming.events.YHAttackListener;
@@ -84,7 +86,7 @@ public class YoukaisHomecoming {
 			e -> e.create(KoishiStartPacket.class, NetworkDirection.PLAY_TO_CLIENT),
 			e -> e.create(SpellSetToServer.class, NetworkDirection.PLAY_TO_SERVER),
 			e -> e.create(CombatToClient.class, NetworkDirection.PLAY_TO_CLIENT),
-			e -> e.create(GrazeHelper.GrazeToClient.class, NetworkDirection.PLAY_TO_CLIENT)
+			e -> e.create(GrazeToClient.class, NetworkDirection.PLAY_TO_CLIENT)
 	);
 
 	public static final RegistryEntry<CreativeModeTab> TAB =
@@ -124,7 +126,7 @@ public class YoukaisHomecoming {
 		KoishiAttackCapability.register();
 		FrogGodCapability.register();
 		GrazeCapability.register();
-		dev.xkmc.danmakuapi.api.GrazeHelper.setHandler(new YHGrazeHandler());
+		GrazeHelper.setHandler(new YHGrazeHandler());
 		YHModConfig.init();
 		TableItemManager.init();
 		FilterHolderSet.register();

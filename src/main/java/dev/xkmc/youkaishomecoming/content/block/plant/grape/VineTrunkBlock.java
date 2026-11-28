@@ -163,7 +163,7 @@ public abstract class VineTrunkBlock extends BushBlock implements BonemealableBl
 			for (int j = -1; j <= 1; ++j) {
 				float f1 = 0;
 				BlockState blockstate = level.getBlockState(blockpos.offset(i, 0, j));
-				if (blockstate.canSustainPlant(level, blockpos.offset(i, 0, j), net.minecraft.core.Direction.UP, this)) {
+				if (blockstate.canSustainPlant(level, blockpos.offset(i, 0, j), Direction.UP, this)) {
 					f1 = 1;
 					if (blockstate.is(ModBlocks.RICH_SOIL.get()) || blockstate.is(ModBlocks.RICH_SOIL_FARMLAND.get())) {
 						f1 = 3;
@@ -197,12 +197,12 @@ public abstract class VineTrunkBlock extends BushBlock implements BonemealableBl
 		return f;
 	}
 
-	public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @javax.annotation.Nullable BlockEntity be, ItemStack stack) {
+	public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity be, ItemStack stack) {
 		doPlayerDestroy(level, player, pos, state, be, stack);
 		destroyAndPlaceRope(level, pos);
 	}
 
-	public void doPlayerDestroy(Level level, Player player, BlockPos pos, BlockState state, @javax.annotation.Nullable BlockEntity be, ItemStack stack) {
+	public void doPlayerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity be, ItemStack stack) {
 		super.playerDestroy(level, player, pos, state, be, stack);
 	}
 

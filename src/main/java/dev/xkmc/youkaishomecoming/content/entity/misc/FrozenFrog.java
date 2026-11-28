@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -30,7 +31,7 @@ public class FrozenFrog extends ThrowableItemProjectile {
 	}
 
 	/**
-	 * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
+	 * Handles an entity event received from a {@link ClientboundEntityEventPacket}.
 	 */
 	public void handleEntityEvent(byte pId) {
 		if (pId == EntityEvent.DEATH) {

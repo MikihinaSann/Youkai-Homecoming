@@ -193,7 +193,7 @@ Host-side consumers of the in-tree FPA:
 
 | In-tree | Library | Impact |
 |---|---|---|
-| `DanmakuItem` does hat/effect gate, cooldown config, `SpellContainer.track` | `DanmakuItem.use` posts `DanmakuUseEvent`, then spawns; all customisation is protected hooks (`cooldown`, `consume`, `life`, `newBullet`, `bulletStack`, `spawnBullet`, `buildRenderer`, `modifyFading`) | **decision:** use the lib item directly; restore hat/cooldown/consume in a `DanmakuUseEvent` listener (needs `getHand()`) |
+| `DanmakuItem` does hat/effect gate, cooldown config, `SpellContainer.track` | `DanmakuItem.use` posts `DanmakuUseEvent`, then spawns; all customisation is protected hooks (`cooldown`, `consume`, `life`, `newBullet`, `bulletStack`, `spawnBullet`, `buildRenderer`, `modifyFading`) | **decision:** use the lib item directly; restore hat/cooldown/consume in a `DanmakuUseEvent` listener (needs `getHand()`). The gate applies only to `danmaku_api:` items, not danmaku from other mods |
 | `LaserItem` same | `LaserItem` same hook design | same event-only approach |
 | `SpellItem` has `ISpellItem`, fallback target, session, cooldown config | `SpellItem` has no hooks beyond `use`; cooldown from `DanmakuConfig.SERVER.playerSpellCooldown`; no fallback target; no session | use lib item + `DanmakuTargetEvent` for target/session (§5.2.5) |
 | `CustomSpellItem` same + editor | `CustomSpellItem` has editor, no session/fallback/hat gate | same event |
@@ -299,8 +299,11 @@ Host-side consumers of the in-tree FPA:
      `DanmakuDamageTypes.abyssal`.
 7. Item use — **decision: use the library `DanmakuItem`/`LaserItem` directly**, no host
    subclasses:
-   - restore the hat/effect gate, `GrazeHelper.forbidDanmaku`, cooldown halving, and consume policy
-     in one `DanmakuUseEvent` listener so it also covers lib items and spell items;
+   - restore the hat/effect gate, cooldown halving, and consume policy in one `DanmakuUseEvent`
+     listener, but only for items registered under `danmaku_api:`; danmaku items from other mods
+     (e.g. GensokyoLegacy's coin/dagger/trident) keep their own use rules;
+   - `GrazeHelper.forbidDanmaku` stays library-side and applies to every library-based danmaku
+     item, because other mods such as GensokyoLegacy call it themselves;
    - the listener needs the `InteractionHand`, so add `DanmakuUseEvent.getHand()` (§5.2.6);
    - only fall back to a thin host subclass if a different spawn path is later required.
 8. Add the library items to the host creative tab (`BuildCreativeModeTabContentsEvent` or a
@@ -366,9 +369,9 @@ Host-side consumers of the in-tree FPA:
 5. **Hat / abyssal damage** — replace `GeneralEventHandlers.modifyDamageType` with a
    `DanmakuDamageEvent` listener; keep `TouhouHatItem.modifyDamageType` but change its parameter
    from `IYHDanmaku` to `IDanmakuEntity`. `ReimuHairbandItem` returns `DanmakuDamageTypes.abyssal`.
-6. **Spell items** — `DanmakuUseEvent` listener for hat/effect gate, cooldown, consume; use the
-   new `DanmakuTargetEvent` (§5.2.5) for fallback target/session. No host `SpellItem` wrapper
-   unless a later requirement appears.
+6. **Spell items** — use the new `DanmakuTargetEvent` (§5.2.5) for fallback target/session.
+   Spell items never had the hat/effect gate, so they stay outside the `DanmakuUseEvent` policy.
+   No host `SpellItem` wrapper unless a later requirement appears.
 7. **Last hit / sessions** — keep `DanmakuLastHitEvent` and `GrazeCapability` session logic in the
    host; it is not library concern.
 8. **Combat progress / erase-on-miss / healing** — keep in `YoukaiEntity`; only the `IDanmakuEntity`
@@ -518,7 +521,7 @@ needs no change, (B) library changes this host genuinely needs, and (C) host-onl
 |---|---|
 | `IDanmakuEntity` | replaces `IYHDanmaku`; `canHurt`, `source`, `hurtTarget`, `alterHitBox`, `asTraceable` |
 | `IYoukaiEntity` | `shouldHurt`, `onDanmakuHit`, `onDanmakuImmune`, `danmakuHitTarget`, `isTarget`, `getBoundingBoxForDanmaku` |
-| `DanmakuUseEvent` | cancel use, change cooldown, change consume; host hat/effect/forbid gate |
+| `DanmakuUseEvent` | cancel use, change cooldown, change consume; host hat/effect gate for preset `danmaku_api:` bullets/lasers only |
 | `DanmakuDamageEvent` | rewrite damage source; host hat/abyssal logic |
 | `DanmakuHurtEvent` | player-vs-target predicate; host session/weak/mob rules |
 | `CardHolder` | `center`, `forward`, `target`, `random`, `prepareDanmaku`, `prepareLaser`, `shoot`, `self`, `getDanmakuDamageSource`, `targetVelocity` |
@@ -733,9 +736,10 @@ Resolved decisions:
    erase stays in `danmakuHitTarget`/`GrazeCapability`.
 3. **`GrazeHelper`** — handler object (`GrazeHandler`) for hot paths (`graze`, `hitBoxShrink`,
    `forbidDanmaku`, global timers), plus keep `DanmakuGrazeEvent` as a cancelable content event.
-4. **Items** — use library `DanmakuItem`/`LaserItem` directly and restore the hat/effect/forbid gate
-   and cooldown in a `DanmakuUseEvent` listener. Add `DanmakuUseEvent.getHand()`. No host item
-   subclasses unless a different spawn path is later required.
+4. **Items** — use library `DanmakuItem`/`LaserItem` directly and restore the hat/effect gate and
+   cooldown in a `DanmakuUseEvent` listener, scoped to `danmaku_api:` items so other mods' danmaku
+   is not restricted. Add `DanmakuUseEvent.getHand()`. No host item subclasses unless a different
+   spawn path is later required.
 5. **Registry IDs** — ship a data fix: `MissingMappingsEvent` remaps for items/entities/particles,
    compatibility damage-type JSON + tags, and legacy `youkaishomecoming:` alias tags.
 
@@ -762,12 +766,15 @@ Build/compile:
 
 Runtime — danmaku:
 
-- [ ] Player throws a bullet and a laser; they render and damage.
-- [ ] Hat colour halves cooldown; hat/effect gate blocks use when not a character.
+- [x] Player throws a bullet and a laser; they render and damage.
+- [x] Hat colour halves cooldown; hat/effect gate blocks use of preset `danmaku_api:` bullets/
+  lasers when not a character.
+- [ ] Danmaku items from other mods (e.g. GensokyoLegacy's coin/dagger/trident) are not blocked by
+  the hat/effect gate.
 - [ ] `forbidDanmaku` blocks use during invul/weak.
-- [ ] Graze increments power; graze event cancels correctly (the host must not post a second
+- [x] Graze increments power; graze event cancels correctly (the host must not post a second
   `DanmakuGrazeEvent` from its handler; only the library event remains).
-- [ ] Hitbox shrink matches the `HITBOX` attribute.
+- [x] Hitbox shrink matches the `HITBOX` attribute.
 - [ ] Boss danmaku targets only valid targets; friendly danmaku renders faded for the target player.
 - [ ] Danmaku percentage floor applies.
 - [ ] Hat/abyssal damage source rewrite works (`ReimuHairbandItem`, `YukariSpell`, `ReimuSpell`).
