@@ -1,3 +1,6 @@
+2.7.3
+- compatibility with gensokyolegacy 1.0.8
+
 2.7.2
 - Wandering traders now sell crop seeds from this mod
 - Optimize ingredient rack rendering
