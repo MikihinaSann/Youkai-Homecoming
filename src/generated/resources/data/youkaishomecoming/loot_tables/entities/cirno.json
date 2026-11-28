@@ -51,7 +51,7 @@
             "tags": [
               {
                 "expected": true,
-                "id": "youkaishomecoming:danmaku"
+                "id": "danmaku_api:danmaku"
               }
             ]
           }
@@ -74,7 +74,7 @@
               "function": "minecraft:set_count"
             }
           ],
-          "name": "youkaishomecoming:light_blue_mentos_danmaku",
+          "name": "danmaku_api:light_blue_mentos_danmaku",
           "weight": 6
         },
         {

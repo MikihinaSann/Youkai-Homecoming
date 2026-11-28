@@ -1,7 +1,7 @@
 package dev.xkmc.youkaishomecoming.content.entity.fairy;
 
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.youkaishomecoming.content.spell.game.TouhouSpellCards;
 import net.minecraft.world.entity.EntityType;
@@ -24,7 +24,7 @@ public class LarvaEntity extends FairyEntity {
 	}
 
 	@Override
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 	}
 
 	public void initSpellCard() {

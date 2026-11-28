@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "#danmaku_api:danmaku/card",
+      "required": false
+    }
+  ]
+}

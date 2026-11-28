@@ -1,12 +1,15 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
 import dev.xkmc.youkaishomecoming.content.spell.shooter.ShooterData;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
+import dev.xkmc.youkaishomecoming.content.spell.spellcard.LivingCardHolder;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -56,12 +59,12 @@ public class KisinSpell extends ActualSpellCard {
 				var x = holder.random().nextDouble() * 60 - 30;
 				var y = holder.random().nextDouble() * 60 - 30;
 				var dir = o.rotateDegrees(x, y);
-				var e = holder.prepareShooter(
-						new ShooterData(40, holder.getDamage(YHDanmaku.Bullet.CIRCLE), life),
+				var e = ((LivingCardHolder) holder).prepareShooter(
+						new ShooterData(40, ((LivingCardHolder) holder).getDamage(DanmakuItems.Bullet.CIRCLE.damage()), life),
 						new SubSpell().init(dir, life, tick / 2 % 2 == 0 ? DyeColor.YELLOW : DyeColor.ORANGE)
 				);
 				e.mover = new RectMover(holder.center(), dir.scale(0.5), Vec3.ZERO);
-				holder.shoot(e);
+				((LivingCardHolder) holder).shootEntity(e);
 			}
 			return tick > 40;
 		}
@@ -94,9 +97,9 @@ public class KisinSpell extends ActualSpellCard {
 				life--;
 				if (life > 0) {
 					holder.shoot(holder.prepareDanmaku(bulletLife, dir.scale(forward),
-							YHDanmaku.Bullet.CIRCLE, color));
+							DanmakuItems.Bullet.CIRCLE, color));
 					holder.shoot(holder.prepareDanmaku(bulletLife, dir.scale(backward),
-							YHDanmaku.Bullet.CIRCLE, color));
+							DanmakuItems.Bullet.CIRCLE, color));
 				}
 			}
 
@@ -124,13 +127,13 @@ public class KisinSpell extends ActualSpellCard {
 			var z = holder.random().nextGaussian() * 20;
 			var y = 20;
 			var pos = target.add(x, y, z);
-			var e = holder.prepareShooter(
-					new ShooterData(40, holder.getDamage(YHDanmaku.Bullet.CIRCLE), life),
+			var e = ((LivingCardHolder) holder).prepareShooter(
+					new ShooterData(40, ((LivingCardHolder) holder).getDamage(DanmakuItems.Bullet.CIRCLE.damage()), life),
 					new SubSpell().init(life, color, card)
 			);
 			e.setPos(pos);
 			e.mover = new RectMover(pos, new Vec3(0, -speed, 0), Vec3.ZERO);
-			holder.shoot(e);
+			((LivingCardHolder) holder).shootEntity(e);
 
 			return tick > 40;
 		}
@@ -188,15 +191,15 @@ public class KisinSpell extends ActualSpellCard {
 					double speed = 1;
 					if (tick == 0) {
 						var e = holder.prepareDanmaku(l, Vec3.ZERO,
-								YHDanmaku.Bullet.CIRCLE, color);
+								DanmakuItems.Bullet.CIRCLE, color);
 						e.setPos(pos);
-						holder.shoot(e);
+						((LivingCardHolder) holder).shootEntity(e);
 					} else if (tick == life) {
 						var dir = target.subtract(pos).normalize();
 						var e = holder.prepareDanmaku(l, dir.scale(speed),
-								YHDanmaku.Bullet.CIRCLE, color);
+								DanmakuItems.Bullet.CIRCLE, color);
 						e.setPos(pos);
-						holder.shoot(e);
+						((LivingCardHolder) holder).shootEntity(e);
 						return true;
 					}
 					tick++;
@@ -239,7 +242,7 @@ public class KisinSpell extends ActualSpellCard {
 			for (int i = -1; i <= 1; i++) {
 				var d1 = DanmakuHelper.getOrientation(d0).rotateDegrees(x + i * 30, y);
 				var l = holder.prepareLaser(life, p, d1, 80,
-						YHDanmaku.Laser.LASER, DyeColor.YELLOW);
+						DanmakuItems.Laser.LASER, DyeColor.YELLOW);
 				l.setupTime(5, 5, life, 10);
 				holder.shoot(l);
 			}

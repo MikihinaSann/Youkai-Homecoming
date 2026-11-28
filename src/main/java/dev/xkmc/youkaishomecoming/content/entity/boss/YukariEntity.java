@@ -2,7 +2,7 @@ package dev.xkmc.youkaishomecoming.content.entity.boss;
 
 import dev.xkmc.fastprojectileapi.collision.EntityStorageHelper;
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.spell.game.TouhouSpellCards;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
 import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
@@ -26,7 +26,7 @@ public class YukariEntity extends BossYoukaiEntity {
 	}
 
 	@Override
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 		// when taking >200 illegal damage
 		if (isChaotic() && !(e instanceof Player)) {
 			e.setRemoved(RemovalReason.KILLED);
@@ -38,7 +38,7 @@ public class YukariEntity extends BossYoukaiEntity {
 	}
 
 	@Override
-	public void onDanmakuImmune(LivingEntity e, IYHDanmaku danmaku, DamageSource source) {
+	public void onDanmakuImmune(LivingEntity e, IDanmakuEntity danmaku, DamageSource source) {
 		if (e.tickCount - e.getLastHurtByMobTimestamp() < 20)
 			return;
 		if (e instanceof Player player && player.getAbilities().instabuild)

@@ -1,10 +1,8 @@
 package dev.xkmc.youkaishomecoming.content.capability;
 
-import dev.xkmc.fastprojectileapi.entity.GrazingEntity;
 import dev.xkmc.l2serial.network.SerialPacketBase;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
-import dev.xkmc.youkaishomecoming.events.DanmakuGrazeEvent;
 import dev.xkmc.youkaishomecoming.events.EffectEventHandlers;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
@@ -12,7 +10,6 @@ import dev.xkmc.youkaishomecoming.init.registrate.YHAttributes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.network.NetworkEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,11 +18,12 @@ public class GrazeHelper {
 	public static int globalInvulTime = 0;
 	public static int globalForbidTime = 0;
 
-	public static void graze(Player entity, GrazingEntity e) {
+	/**
+	 * Applies the host's graze effect. Invulnerability and {@code DanmakuGrazeEvent} are handled
+	 * by the library before this is called, so it must not repeat those checks.
+	 */
+	public static void graze(Player entity) {
 		var graze = GrazeCapability.HOLDER.get(entity);
-		if (graze.isInvul()) return;
-		if (MinecraftForge.EVENT_BUS.post(new DanmakuGrazeEvent(entity, e)))
-			return;
 		if (graze.graze() && entity instanceof ServerPlayer sp) {
 			YoukaisHomecoming.HANDLER.toClientPlayer(new GrazeToClient().set(0), sp);
 		}

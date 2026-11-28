@@ -1,7 +1,7 @@
 package dev.xkmc.youkaishomecoming.content.entity.boss;
 
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.spell.game.TouhouSpellCards;
 import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
 import net.minecraft.world.entity.EntityType;
@@ -28,7 +28,7 @@ public class RemiliaEntity extends BossYoukaiEntity {
 	}
 
 	@Override
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 		if (targets.contains(e)) {
 			double heal = YHModConfig.COMMON.danmakuHealOnHitTarget.get();
 			heal(getMaxHealth() * (float) heal);

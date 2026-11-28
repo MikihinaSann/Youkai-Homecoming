@@ -4,14 +4,20 @@ import dev.xkmc.l2library.init.events.GeneralEventHandler;
 import dev.xkmc.youkaishomecoming.compat.curios.CuriosManager;
 import dev.xkmc.youkaishomecoming.content.block.variants.LeftClickBlock;
 import dev.xkmc.youkaishomecoming.content.capability.FrogGodCapability;
+import dev.xkmc.youkaishomecoming.content.capability.GrazeHelper;
 import dev.xkmc.youkaishomecoming.content.capability.KoishiAttackCapability;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.DanmakuDamageEvent;
+import dev.xkmc.danmakuapi.api.DanmakuTargetEvent;
+import dev.xkmc.danmakuapi.api.DanmakuUseEvent;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.content.item.DanmakuItem;
+import dev.xkmc.danmakuapi.content.item.LaserItem;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.RumiaEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.youkaishomecoming.content.item.curio.hat.FlyingToken;
 import dev.xkmc.youkaishomecoming.content.item.curio.hat.TouhouHatItem;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SakeFluidWrapper;
-import dev.xkmc.youkaishomecoming.content.spell.item.SpellContainer;
+import dev.xkmc.danmakuapi.content.spell.item.SpellContainer;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.TagRef;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
@@ -30,6 +36,7 @@ import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -122,7 +129,7 @@ public class GeneralEventHandlers {
 
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public static void onDamage(LivingDamageEvent event) {
-		if (event.getSource().is(YHDamageTypes.DANMAKU) && event.getSource().getEntity() instanceof YoukaiEntity e) {
+		if (event.getSource().is(YHDamageTypes.DANMAKU_TYPE) && event.getSource().getEntity() instanceof YoukaiEntity e) {
 			LivingEntity le = event.getEntity();
 			double min = e.percentageDamage(le);
 			if (event.getAmount() < le.getMaxHealth() * min) {
@@ -176,12 +183,55 @@ public class GeneralEventHandlers {
 		return false;
 	}
 
-	public static DamageSource modifyDamageType(LivingEntity le, DamageSource type, IYHDanmaku danmaku) {
-		ItemStack stack = le.getItemBySlot(EquipmentSlot.HEAD);
+	@SubscribeEvent
+	public static void onDanmakuDamage(DanmakuDamageEvent event) {
+		LivingEntity user = event.getUser();
+		ItemStack stack = user.getItemBySlot(EquipmentSlot.HEAD);
 		if (stack.getItem() instanceof TouhouHatItem hat) {
-			return hat.modifyDamageType(stack, le, danmaku, type);
+			event.setSource(hat.modifyDamageType(stack, user, event.getBullet(), event.getSource()));
 		}
-		return type;
+	}
+
+	@SubscribeEvent
+	public static void onDanmakuUse(DanmakuUseEvent event) {
+		Player player = event.getPlayer();
+		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+		if (!head.is(YHTagGen.TOUHOU_HAT) && !player.getAbilities().instabuild &&
+				!EffectEventHandlers.isCharacter(player)) {
+			event.setCanceled(true);
+			return;
+		}
+		if (head.is(YHTagGen.TOUHOU_HAT) && head.getItem() instanceof TouhouHatItem hat) {
+			DyeColor color = null;
+			if (event.getStack().getItem() instanceof DanmakuItem item) color = item.color;
+			else if (event.getStack().getItem() instanceof LaserItem item) color = item.color;
+			if (color != null && hat.support(color)) {
+				event.setCooldown(event.getCooldown() / 2);
+				event.setConsume(false);
+			}
+		}
+	}
+
+	@SubscribeEvent
+	public static void onDanmakuTarget(DanmakuTargetEvent event) {
+		Player player = event.getPlayer();
+		if (GrazeHelper.forbidDanmaku(player)) {
+			event.setCanceled(true);
+			return;
+		}
+		LivingEntity target = event.getTarget();
+		if (target != null) {
+			GrazeHelper.addSession(player, target);
+			return;
+		}
+		if (event.isRequireTarget()) {
+			target = GrazeHelper.getTarget(player);
+			if (target == null) {
+				event.setCanceled(true);
+				return;
+			}
+			event.setTarget(target);
+		}
 	}
 
 }

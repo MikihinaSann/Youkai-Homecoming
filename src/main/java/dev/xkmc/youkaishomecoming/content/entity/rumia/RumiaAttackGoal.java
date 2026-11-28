@@ -1,6 +1,6 @@
 package dev.xkmc.youkaishomecoming.content.entity.rumia;
 
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiAttackGoal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;

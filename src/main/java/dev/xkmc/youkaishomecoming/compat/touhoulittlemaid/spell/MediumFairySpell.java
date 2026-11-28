@@ -1,10 +1,12 @@
 package dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.spell;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
@@ -31,7 +33,7 @@ public class MediumFairySpell extends ActualSpellCard {
 				int n = YHModConfig.COMMON.smallFairyStrength.get();
 				int dur = 5 * (n + 2);
 				double angle = 180d / dur;
-				addTicker(new Round().init(primary, YHDanmaku.Bullet.BALL, holder.forward(),
+				addTicker(new Round().init(primary, DanmakuItems.Bullet.BALL, holder.forward(),
 						round == 0 ? angle : -angle, 0.3 + n * 0.1, dur));
 			} else if (round == 1 || round == 4) {
 				var r = holder.random();
@@ -44,7 +46,7 @@ public class MediumFairySpell extends ActualSpellCard {
 						var vel = dir.scale(v);
 						int life = (int) (40 / v * (1 + r.nextDouble() * 0.5));
 						var e = holder.prepareDanmaku(life, vel,
-								YHDanmaku.Bullet.CIRCLE, secondary);
+								DanmakuItems.Bullet.CIRCLE, secondary);
 						holder.shoot(e);
 					}
 				}
@@ -60,7 +62,7 @@ public class MediumFairySpell extends ActualSpellCard {
 		private DyeColor color = DyeColor.RED;
 
 		@SerialClass.SerialField
-		private YHDanmaku.Bullet type = YHDanmaku.Bullet.BALL;
+		private DanmakuItems.Bullet type = DanmakuItems.Bullet.BALL;
 
 		@SerialClass.SerialField
 		private double w = 3, v = 0.5;
@@ -71,7 +73,7 @@ public class MediumFairySpell extends ActualSpellCard {
 		@SerialClass.SerialField
 		private Vec3 dir = new Vec3(1, 0, 0);
 
-		public Round init(DyeColor color, YHDanmaku.Bullet type, Vec3 dir, double w, double v, int duration) {
+		public Round init(DyeColor color, DanmakuItems.Bullet type, Vec3 dir, double w, double v, int duration) {
 			this.color = color;
 			this.type = type;
 			this.dir = dir;

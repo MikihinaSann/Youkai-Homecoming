@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "danmaku_api:black_ball_danmaku"
+    },
+    {
+      "item": "danmaku_api:black_ball_danmaku"
+    }
+  ],
+  "result": {
+    "item": "danmaku_api:black_mentos_danmaku"
+  }
+}

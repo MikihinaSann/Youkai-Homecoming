@@ -1,5 +1,7 @@
 package dev.xkmc.youkaishomecoming.init.loot;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import com.tterrag.registrate.providers.loot.RegistrateEntityLootTables;
 import dev.xkmc.l2library.util.data.LootTableTemplate;
 import dev.xkmc.youkaishomecoming.content.entity.animal.boar.BoarEntity;
@@ -109,10 +111,10 @@ public class EntityLootGen {
 
 	public static void rumia(RegistrateEntityLootTables pvd, EntityType<RumiaEntity> type) {
 		pvd.add(type, LootTable.lootTable()
-				.withPool(LootPool.lootPool().add(LootTableTemplate.getItem(YHDanmaku.Bullet.CIRCLE.get(DyeColor.RED).get(), 5, 10))
+				.withPool(LootPool.lootPool().add(LootTableTemplate.getItem(DanmakuItems.Bullet.CIRCLE.get(DyeColor.RED).get(), 5, 10))
 						.apply(lootCount(1f))
 						.when(LootTableTemplate.byPlayer()))
-				.withPool(LootPool.lootPool().add(LootTableTemplate.getItem(YHDanmaku.Bullet.CIRCLE.get(DyeColor.BLACK).get(), 3, 6))
+				.withPool(LootPool.lootPool().add(LootTableTemplate.getItem(DanmakuItems.Bullet.CIRCLE.get(DyeColor.BLACK).get(), 3, 6))
 						.apply(lootCount(1f))
 						.when(LootTableTemplate.byPlayer()))
 		);
@@ -194,7 +196,7 @@ public class EntityLootGen {
 						.apply(lootCount(0.5f))
 						.when(LootTableTemplate.byPlayer()))
 				.withPool(LootPool.lootPool()
-						.add(LootTableTemplate.getItem(YHDanmaku.Bullet.MENTOS.get(DyeColor.LIGHT_BLUE).get(), 1, 1)
+						.add(LootTableTemplate.getItem(DanmakuItems.Bullet.MENTOS.get(DyeColor.LIGHT_BLUE).get(), 1, 1)
 								.setWeight(6))
 						.add(LootTableTemplate.getItem(YHItems.FROZEN_FROG_COLD.get(), 1, 1))
 						.add(LootTableTemplate.getItem(YHItems.FROZEN_FROG_WARM.get(), 1, 1))

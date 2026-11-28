@@ -2,7 +2,8 @@ package dev.xkmc.youkaishomecoming.init.data;
 
 import dev.xkmc.l2damagetracker.init.data.DamageTypeAndTagsGen;
 import dev.xkmc.l2damagetracker.init.data.L2DamageTypes;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.init.data.DanmakuDamageTypes;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -25,7 +26,8 @@ public class YHDamageTypes extends DamageTypeAndTagsGen {
 	public static final ResourceKey<DamageType> DANMAKU = createDamage("danmaku");
 	public static final ResourceKey<DamageType> ABYSSAL = createDamage("abyssal_danmaku");
 
-	public static final TagKey<DamageType> DANMAKU_TYPE = TagKey.create(Registries.DAMAGE_TYPE, YoukaisHomecoming.loc("danmaku"));
+	// Legacy damage types kept so old worlds still resolve; they join the library tag.
+	public static final TagKey<DamageType> DANMAKU_TYPE = DanmakuDamageTypes.DANMAKU_TYPE;
 
 	private static final DamageTypeTagGroup DANMAKU_GROUP = DamageTypeTagGroup.of(DamageTypeTags.NO_IMPACT,
 			L2DamageTypes.MAGIC, DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_COOLDOWN, DANMAKU_TYPE);
@@ -57,13 +59,13 @@ public class YHDamageTypes extends DamageTypeAndTagsGen {
 				.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(RUMIA), self);
 	}
 
-	public static DamageSource danmaku(IYHDanmaku self) {
+	public static DamageSource danmaku(IDanmakuEntity self) {
 		return new DamageSource(self.self().level().registryAccess()
 				.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DANMAKU), self.self(),
 				self.self().getOwner());
 	}
 
-	public static DamageSource abyssal(IYHDanmaku self) {
+	public static DamageSource abyssal(IDanmakuEntity self) {
 		return new DamageSource(self.self().level().registryAccess()
 				.registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(ABYSSAL), self.self(),
 				self.self().getOwner());

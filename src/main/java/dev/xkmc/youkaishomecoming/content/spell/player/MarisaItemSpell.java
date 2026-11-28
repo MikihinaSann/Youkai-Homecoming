@@ -1,12 +1,14 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2library.util.raytrace.RayTraceUtil;
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
 import dev.xkmc.youkaishomecoming.content.spell.mover.AttachedFreeRotMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 public class MarisaItemSpell extends ItemSpell {
 
 	@Override
-	public void start(Player player, @Nullable LivingEntity target) {
+	public void start(LivingEntity player, @Nullable LivingEntity target) {
 		super.start(player, target);
 		addTicker(new MasterSpark(player));
 	}
@@ -30,13 +32,13 @@ public class MarisaItemSpell extends ItemSpell {
 		private Vec3 target;
 
 		@Nullable
-		private Player player;
+		private LivingEntity player;
 
 		public MasterSpark() {
 
 		}
 
-		public MasterSpark(Player player) {
+		public MasterSpark(LivingEntity player) {
 			this.player = player;
 		}
 
@@ -47,7 +49,7 @@ public class MarisaItemSpell extends ItemSpell {
 			var cen = holder.center();
 			if (tick == 0) {
 				var e = holder.prepareLaser(1, cen, target.normalize(), 80,
-						YHDanmaku.Laser.LASER, DyeColor.YELLOW);
+						DanmakuItems.Laser.LASER, DyeColor.YELLOW);
 				e.setupTime(20, 1, 1, 1);
 				e.mover = new AttachedFreeRotMover();
 				holder.shoot(e);
@@ -63,7 +65,7 @@ public class MarisaItemSpell extends ItemSpell {
 					var vec = o.rotateDegrees(x, y);
 					var v = rand.nextDouble() + 2;
 					var e = holder.prepareDanmaku(40, vec.scale(v),
-							YHDanmaku.Bullet.STAR, DyeColor.WHITE);
+							DanmakuItems.Bullet.STAR, DyeColor.WHITE);
 					e.setPos(pos);
 					holder.shoot(e);
 				}
@@ -74,7 +76,7 @@ public class MarisaItemSpell extends ItemSpell {
 					var vec = o.rotateDegrees(x, y);
 					var v = rand.nextDouble() * 0.3 + 0.6;
 					var e = holder.prepareDanmaku(40, vec.scale(v),
-							YHDanmaku.Bullet.SPARK, DyeColor.YELLOW);
+							DanmakuItems.Bullet.SPARK, DyeColor.YELLOW);
 					e.setPos(cen.add(vec.scale(v + 1)));
 					holder.shoot(e);
 				}

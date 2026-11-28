@@ -66,11 +66,6 @@ public class YHModConfig {
 		public final ForgeConfigSpec.DoubleValue danmakuMinPHPDamage;
 		public final ForgeConfigSpec.DoubleValue danmakuPlayerPHPDamage;
 		public final ForgeConfigSpec.DoubleValue danmakuHealOnHitTarget;
-		public final ForgeConfigSpec.IntValue playerDanmakuCooldown;
-		public final ForgeConfigSpec.IntValue playerLaserCooldown;
-		public final ForgeConfigSpec.IntValue playerSpellCooldown;
-		public final ForgeConfigSpec.IntValue playerLaserDuration;
-		public final ForgeConfigSpec.BooleanValue invulFrameForDanmaku;
 
 		public final ForgeConfigSpec.BooleanValue rumiaNaturalSpawn;
 		public final ForgeConfigSpec.BooleanValue exRumiaConversion;
@@ -92,9 +87,6 @@ public class YHModConfig {
 		public final ForgeConfigSpec.BooleanValue fairyAttackYoukaified;
 		public final ForgeConfigSpec.DoubleValue fairySummonReinforcement;
 
-		public final ForgeConfigSpec.IntValue customSpellMaxDuration;
-		public final ForgeConfigSpec.IntValue ringSpellDanmakuPerItemCost;
-		public final ForgeConfigSpec.IntValue homingSpellDanmakuPerItemCost;
 
 		public final ForgeConfigSpec.BooleanValue smallFairyReplacement;
 		public final ForgeConfigSpec.DoubleValue smallFairySummonReinforcement;
@@ -182,17 +174,6 @@ public class YHModConfig {
 						.defineInRange("danmakuPlayerPHPDamage", 0.1, 0, 1);
 				danmakuHealOnHitTarget = builder.comment("When danmaku hits target, heal youkai health by percentage of max health")
 						.defineInRange("danmakuHealOnHitTarget", 0.2, 0, 1);
-				playerDanmakuCooldown = builder.comment("Player item cooldown for using danmaku")
-						.defineInRange("playerDanmakuCooldown", 20, 5, 1000);
-				playerLaserCooldown = builder.comment("Player item cooldown for using laser")
-						.defineInRange("playerLaserCooldown", 80, 5, 1000);
-				playerSpellCooldown = builder.comment("Player item cooldown for using spellcard")
-						.defineInRange("playerSpellCooldown", 40, 5, 1000);
-				playerLaserDuration = builder.comment("Player laser duration")
-						.defineInRange("playerLaserDuration", 100, 5, 1000);
-				invulFrameForDanmaku = builder.comment("Enable danmaku damage invulnerability frame against non-player non-youkai mobs.")
-						.comment("It's always enabled against player and youkais")
-						.define("invulFrameForDanmaku", true);
 				danmakuMaxResource = builder.comment("Max resource obtainable from danmaku battle")
 						.defineInRange("danmakuMaxResource", 10, 4, 20);
 				danmakuMaxPower = builder.comment("Max Power player can obtain from grazing")
@@ -261,17 +242,6 @@ public class YHModConfig {
 						.define("fairyAttackYoukaified", true);
 				fairySummonReinforcement = builder.comment("Chance for fairies to summon other fairies when killed by non-danmaku damage")
 						.defineInRange("fairySummonReinforcement", 0.5, 0, 1);
-			}
-			builder.pop();
-
-			builder.push("custom_spell");
-			{
-				customSpellMaxDuration = builder.comment("Max duration of custom spell allowed")
-						.defineInRange("customSpellMaxDuration", 1, 60, 1000);
-				ringSpellDanmakuPerItemCost = builder.comment("Ring Spell: Max number of bullet allowed per item cost")
-						.defineInRange("ringSpellDanmakuPerItemCost", 32, 1, 1024);
-				homingSpellDanmakuPerItemCost = builder.comment("Homing Spell: Max number of bullet allowed per item cost")
-						.defineInRange("homingSpellDanmakuPerItemCost", 8, 1, 1024);
 			}
 			builder.pop();
 

@@ -6,11 +6,11 @@ import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.l2serial.serialization.codec.PacketCodec;
 import dev.xkmc.l2serial.serialization.codec.TagCodec;
 import dev.xkmc.l2serial.util.Wrappers;
-import dev.xkmc.youkaishomecoming.content.spell.mover.DanmakuMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.MoverInfo;
-import dev.xkmc.youkaishomecoming.content.spell.mover.MoverOwner;
+import dev.xkmc.danmakuapi.content.spell.mover.DanmakuMover;
+import dev.xkmc.danmakuapi.content.spell.mover.MoverInfo;
+import dev.xkmc.danmakuapi.content.spell.mover.MoverOwner;
 import dev.xkmc.youkaishomecoming.content.spell.spellcard.LivingCardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.SpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.SpellCard;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -123,7 +123,7 @@ public class ShooterEntity extends ProjectileHealthEntity implements LivingCardH
 	}
 
 	@Override
-	public float getDamage(YHDanmaku.IDanmakuType type) {
+	public float getDamage(int base) {
 		return data.damage();
 	}
 

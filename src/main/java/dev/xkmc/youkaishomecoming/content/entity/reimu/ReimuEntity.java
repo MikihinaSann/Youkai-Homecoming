@@ -2,7 +2,7 @@ package dev.xkmc.youkaishomecoming.content.entity.reimu;
 
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.TouhouConditionalSpawns;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.spell.game.TouhouSpellCards;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
@@ -151,7 +151,7 @@ public class ReimuEntity extends MaidenEntity {
 	}
 
 	@Override
-	public void onDanmakuImmune(LivingEntity e, IYHDanmaku danmaku, DamageSource source) {
+	public void onDanmakuImmune(LivingEntity e, IDanmakuEntity danmaku, DamageSource source) {
 		if (e.tickCount - e.getLastHurtByMobTimestamp() < 20)
 			return;
 		if (e instanceof Player player && player.getAbilities().instabuild)

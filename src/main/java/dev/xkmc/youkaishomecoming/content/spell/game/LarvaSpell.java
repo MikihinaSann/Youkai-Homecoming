@@ -1,11 +1,13 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +44,7 @@ public class LarvaSpell extends ActualSpellCard {
 					var vel = 0.65 + i * 0.1;
 					var vec = o.rotateDegrees((rand.nextDouble() * 2 - 1) * 3, (rand.nextDouble() * 2 - 1) * 3);
 					int life = (int) (rand.nextInt(40, 80) / vel);
-					var e = holder.prepareDanmaku(life, vec.scale(vel), YHDanmaku.Bullet.BUBBLE, DyeColor.LIME);
+					var e = holder.prepareDanmaku(life, vec.scale(vel), DanmakuItems.Bullet.BUBBLE, DyeColor.LIME);
 					holder.shoot(e);
 				}
 			}
@@ -79,7 +81,7 @@ public class LarvaSpell extends ActualSpellCard {
 			for (int i = 0; i < n; i++) {
 				var vel = 0.3 + i * 0.1;
 				int life = (int) (r.nextInt(40, 80) / vel);
-				var e = holder.prepareDanmaku(life, dir.scale(vel), YHDanmaku.Bullet.BALL, DyeColor.LIME);
+				var e = holder.prepareDanmaku(life, dir.scale(vel), DanmakuItems.Bullet.BALL, DyeColor.LIME);
 				holder.shoot(e);
 			}
 			return tick > dur;

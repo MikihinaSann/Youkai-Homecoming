@@ -14,10 +14,6 @@ import dev.xkmc.youkaishomecoming.content.entity.animal.lampery.LampreyRenderer;
 import dev.xkmc.youkaishomecoming.content.entity.animal.tuna.TunaEntity;
 import dev.xkmc.youkaishomecoming.content.entity.animal.tuna.TunaRenderer;
 import dev.xkmc.youkaishomecoming.content.entity.boss.*;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuEntity;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuRenderer;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemLaserEntity;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemLaserRenderer;
 import dev.xkmc.youkaishomecoming.content.entity.fairy.*;
 import dev.xkmc.youkaishomecoming.content.entity.misc.FairyIce;
 import dev.xkmc.youkaishomecoming.content.entity.misc.FrozenFrog;
@@ -66,8 +62,6 @@ public class YHEntities {
 
 	public static final EntityEntry<FrozenFrog> FROZEN_FROG;
 	public static final EntityEntry<FairyIce> FAIRY_ICE;
-	public static final EntityEntry<ItemDanmakuEntity> ITEM_DANMAKU;
-	public static final EntityEntry<ItemLaserEntity> ITEM_LASER;
 	public static final EntityEntry<ChairEntity> CHAIR;
 	public static final EntityEntry<ShooterEntity> SHOOTER;
 
@@ -279,11 +273,6 @@ public class YHEntities {
 					.renderer(() -> ThrownItemRenderer::new)
 					.register();
 
-			ITEM_DANMAKU = YoukaisHomecoming.REGISTRATE
-					.<ItemDanmakuEntity>entity("item_danmaku", ItemDanmakuEntity::new, MobCategory.MISC)
-					.properties(e -> e.sized(0.4f, 0.4f).clientTrackingRange(4).updateInterval(1 << 16))
-					.renderer(() -> ItemDanmakuRenderer::new)
-					.register();
 
 			SHOOTER = YoukaisHomecoming.REGISTRATE
 					.entity("shooter", ShooterEntity::new, MobCategory.MISC)
@@ -292,11 +281,6 @@ public class YHEntities {
 					.renderer(() -> ShooterRenderer::new)
 					.register();
 
-			ITEM_LASER = YoukaisHomecoming.REGISTRATE
-					.<ItemLaserEntity>entity("item_laser", ItemLaserEntity::new, MobCategory.MISC)
-					.properties(e -> e.sized(0.4f, 0.4f).clientTrackingRange(4).updateInterval(1 << 16))
-					.renderer(() -> ItemLaserRenderer::new)
-					.register();
 
 			CHAIR = YoukaisHomecoming.REGISTRATE
 					.<ChairEntity>entity("dining_chair", ChairEntity::new, MobCategory.MISC)

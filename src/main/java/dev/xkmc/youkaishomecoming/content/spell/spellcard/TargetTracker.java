@@ -1,5 +1,6 @@
 package dev.xkmc.youkaishomecoming.content.spell.spellcard;
 
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;

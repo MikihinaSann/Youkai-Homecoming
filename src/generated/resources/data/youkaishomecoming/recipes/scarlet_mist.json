@@ -11,10 +11,10 @@
       "item": "minecraft:poppy"
     },
     {
-      "item": "youkaishomecoming:red_circle_danmaku"
+      "item": "danmaku_api:red_circle_danmaku"
     },
     {
-      "item": "youkaishomecoming:red_circle_danmaku"
+      "item": "danmaku_api:red_circle_danmaku"
     }
   ],
   "inputFluid": {

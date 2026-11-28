@@ -1,14 +1,16 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
-import dev.xkmc.youkaishomecoming.content.spell.mover.CompositeMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.mover.CompositeMover;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
 import dev.xkmc.youkaishomecoming.content.spell.mover.RotateMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
@@ -93,7 +95,7 @@ public class DoremiSpell extends ActualSpellCard {
 					for (int j = 0; j < m; j++) {
 						var dir = o.rotateDegrees(360d / n * i + 360d / m * j + rand);
 						var l = holder.prepareLaser(120, pi, dir, 40,
-								YHDanmaku.Laser.LASER, DyeColor.RED);
+								DanmakuItems.Laser.LASER, DyeColor.RED);
 						l.mover = new RotateMover(dir, i % 2 == 0 ? 3 : -3);
 						l.setupTime(0, 0, 100, 20);
 						holder.shoot(l);
@@ -113,7 +115,7 @@ public class DoremiSpell extends ActualSpellCard {
 				int life = 80;
 				Vec3 v = DanmakuHelper.getOrientation(dir).rotateDegrees(i * 360d / n);
 				var e = holder.prepareDanmaku(life, v,
-						YHDanmaku.Bullet.BALL, i % 2 == 0 ? DyeColor.YELLOW : DyeColor.ORANGE);
+						DanmakuItems.Bullet.BALL, i % 2 == 0 ? DyeColor.YELLOW : DyeColor.ORANGE);
 				var m = new CompositeMover();
 				e.setPos(p);
 				m.add(t0, new RectMover(p, v.scale(v0), Vec3.ZERO));
@@ -129,7 +131,7 @@ public class DoremiSpell extends ActualSpellCard {
 			if (target != null && tick % 4 == 0 && Math.abs(target.y() - pos.y() - 0.3) > 2) {
 				var e = holder.prepareDanmaku(2,
 						pos.subtract(target).normalize().scale(0.1),
-						YHDanmaku.Bullet.BALL, DyeColor.RED);
+						DanmakuItems.Bullet.BALL, DyeColor.RED);
 				e.setPos(target.add(0, -0.3, 0));
 				holder.shoot(e);
 			}
@@ -181,7 +183,7 @@ public class DoremiSpell extends ActualSpellCard {
 				for (int j = 0; j < m; j++) {
 					var dir = o1.rotateDegrees(360d / m * j + r);
 					var e = holder.prepareDanmaku(100, dir.scale(v),
-							YHDanmaku.Bullet.BALL, j % 2 == 0 ? DyeColor.BLUE : DyeColor.MAGENTA);
+							DanmakuItems.Bullet.BALL, j % 2 == 0 ? DyeColor.BLUE : DyeColor.MAGENTA);
 					e.setPos(p);
 					holder.shoot(e);
 				}

@@ -1,7 +1,9 @@
 package dev.xkmc.youkaishomecoming.content.entity.fairy;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.MoveAroundNestGoal;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.RumiaEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.IYoukaiMerchant;
@@ -82,7 +84,7 @@ public class CirnoEntity extends FairyEntity implements IYoukaiMerchant {
 	}
 
 	@Override
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 		if (e.getItemBySlot(EquipmentSlot.HEAD).is(Items.LEATHER_HELMET) &&
 				e.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE) &&
 				e.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS) &&
@@ -165,9 +167,9 @@ public class CirnoEntity extends FairyEntity implements IYoukaiMerchant {
 		ans.add(offer(YHFood.CANDY_APPLE.item.get(), 4, YHFood.FAIRY_CANDY.item.asStack()));
 		ans.add(offer(item, 1, YHItems.FAIRY_ICE_CRYSTAL.asStack()));
 		ans.add(offer(item, 1, YHItems.ICE_CUBE.asStack(64)));
-		ans.add(offer(item, 1, YHDanmaku.Bullet.CIRCLE.get(DyeColor.CYAN).asStack(8)));
-		ans.add(offer(item, 1, YHDanmaku.Bullet.BALL.get(DyeColor.CYAN).asStack(8)));
-		ans.add(offer(item, 1, YHDanmaku.Bullet.MENTOS.get(DyeColor.CYAN).asStack(4)));
+		ans.add(offer(item, 1, DanmakuItems.Bullet.CIRCLE.get(DyeColor.CYAN).asStack(8)));
+		ans.add(offer(item, 1, DanmakuItems.Bullet.BALL.get(DyeColor.CYAN).asStack(8)));
+		ans.add(offer(item, 1, DanmakuItems.Bullet.MENTOS.get(DyeColor.CYAN).asStack(4)));
 		if (!getFlag(4)) {
 			ans.add(new MerchantOffer(new ItemStack(item, 16), YHItems.CIRNO_HAIRBAND.asStack(), 1, 0, 0));
 		}

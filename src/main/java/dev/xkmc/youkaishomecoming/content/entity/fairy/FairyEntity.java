@@ -2,7 +2,7 @@ package dev.xkmc.youkaishomecoming.content.entity.fairy;
 
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.TouhouConditionalSpawns;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.GeneralYoukaiEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
 import dev.xkmc.youkaishomecoming.events.EffectEventHandlers;
@@ -60,7 +60,7 @@ public class FairyEntity extends GeneralYoukaiEntity {
 		return SPELL_RUMIA;
 	}
 
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 	}
 
 	@Override

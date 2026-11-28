@@ -1,12 +1,14 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2library.util.raytrace.RayTraceUtil;
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
-import dev.xkmc.youkaishomecoming.content.spell.mover.AttachedMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.spell.mover.AttachedMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 public class KoishiItemSpell extends ItemSpell {
 
 	@Override
-	public void start(Player player, @Nullable LivingEntity target) {
+	public void start(LivingEntity player, @Nullable LivingEntity target) {
 		super.start(player, target);
 		addTicker(new Lasers());
 	}
@@ -40,7 +42,7 @@ public class KoishiItemSpell extends ItemSpell {
 			Vec3 pos = holder.center();
 			for (int i = 0; i < n; i++) {
 				var laser = holder.prepareLaser(life, pos,
-						o0.rotate(angle * tick + Math.PI * 2 / n * i, ver), 40, YHDanmaku.Laser.LASER,
+						o0.rotate(angle * tick + Math.PI * 2 / n * i, ver), 40, DanmakuItems.Laser.LASER,
 						i % 2 == 0 ? DyeColor.RED : DyeColor.BLUE);
 				laser.setupTime(5, 10, step, 10);
 				laser.mover = new AttachedMover();

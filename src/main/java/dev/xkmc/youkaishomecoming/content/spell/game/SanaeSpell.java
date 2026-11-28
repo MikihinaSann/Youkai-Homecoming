@@ -1,11 +1,13 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.TrailAction;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.TrailAction;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.DyeColor;
@@ -41,7 +43,7 @@ public class SanaeSpell extends ActualSpellCard {
 		//奇迹「客星辉煌之夜」
 		if (tick % 10 == 0) {
 			var dir = holder.forward().scale(0.6);
-			holder.shoot(holder.prepareDanmaku(80, dir, YHDanmaku.Bullet.CIRCLE, DyeColor.RED));
+			holder.shoot(holder.prepareDanmaku(80, dir, DanmakuItems.Bullet.CIRCLE, DyeColor.RED));
 		}
 		if (tick % 40 == 0) {
 			var dir = holder.forward().multiply(1, 0, 1).normalize();
@@ -94,7 +96,7 @@ public class SanaeSpell extends ActualSpellCard {
 		private void step(CardHolder holder) {
 			if (pos == null) pos = holder.center();
 			if (init == null) init = holder.forward();
-			var type = YHDanmaku.Laser.PENCIL;
+			var type = DanmakuItems.Laser.PENCIL;
 			int delay = 10;
 			float v = 1;
 			float lenAll = v * delay;
@@ -147,13 +149,13 @@ public class SanaeSpell extends ActualSpellCard {
 					var o1 = DanmakuHelper.getOrientation(d0).asNormal();
 					for (int j = 0; j < 5; j++) {
 						var d1 = o1.rotateDegrees(j * 72 + i * off, ver).scale(spf);
-						var e = holder.prepareDanmaku(dur, d1, YHDanmaku.Bullet.CIRCLE, DyeColor.RED);
+						var e = holder.prepareDanmaku(dur, d1, DanmakuItems.Bullet.CIRCLE, DyeColor.RED);
 						e.setPos(p0);
 						e.afterExpiry = new ExplodeTrail().setup(3, j);
 						holder.shoot(e);
 					}
 					var d1 = d0.scale(speed);
-					var e = holder.prepareDanmaku(60, d1, YHDanmaku.Bullet.CIRCLE, DyeColor.RED);
+					var e = holder.prepareDanmaku(60, d1, DanmakuItems.Bullet.CIRCLE, DyeColor.RED);
 					e.setPos(p0);
 					holder.shoot(e);
 				}
@@ -179,7 +181,7 @@ public class SanaeSpell extends ActualSpellCard {
 			for (int k = 0; k < count; k++) {
 				var d2 = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(0.7);
 				int life = 60 + r.nextInt(40);
-				var e = holder.prepareDanmaku(life, d2, YHDanmaku.Bullet.BALL, COLORS[index]);
+				var e = holder.prepareDanmaku(life, d2, DanmakuItems.Bullet.BALL, COLORS[index]);
 				e.setPos(pos);
 				holder.shoot(e);
 			}

@@ -13,8 +13,6 @@
 		"ItemAccessor",
 		"PlayerMixin",
 		"ShootTongueMixin",
-		"api.PersistentEntitySectionManagerAccessor",
-		"api.ServerLevelAccessor",
 		"effect.EntityMixin",
 		"effect.LivingEntityMixin",
 		"effect.PhantomSpawnerMixin",
@@ -23,7 +21,6 @@
 	],
 	"client": [
 		"CriterionGridMixin",
-		"api.BufferBuilderAccessor",
 		"effect.GameRendererMixin"
 	],
 	"injectors": {

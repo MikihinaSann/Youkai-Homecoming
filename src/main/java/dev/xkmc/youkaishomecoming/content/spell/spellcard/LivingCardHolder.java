@@ -1,11 +1,16 @@
 package dev.xkmc.youkaishomecoming.content.spell.spellcard;
 
+import dev.xkmc.danmakuapi.api.DanmakuBullet;
+import dev.xkmc.danmakuapi.api.DanmakuLaser;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
+import dev.xkmc.danmakuapi.content.entity.ItemLaserEntity;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.SpellCard;
+import dev.xkmc.danmakuapi.init.registrate.DanmakuEntities;
 import dev.xkmc.fastprojectileapi.collision.EntityStorageHelper;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuEntity;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemLaserEntity;
+import dev.xkmc.fastprojectileapi.entity.SimplifiedProjectile;
 import dev.xkmc.youkaishomecoming.content.spell.shooter.ShooterData;
 import dev.xkmc.youkaishomecoming.content.spell.shooter.ShooterEntity;
-import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEntities;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -54,29 +59,32 @@ public interface LivingCardHolder extends CardHolder {
 		return self().getRandom();
 	}
 
+	float getDamage(int base);
+
+	@Nullable
+	LivingEntity targetEntity();
+
 	@Override
-	default ItemDanmakuEntity prepareDanmaku(int life, Vec3 vec, YHDanmaku.Bullet type, DyeColor color) {
-		ItemDanmakuEntity danmaku = new ItemDanmakuEntity(YHEntities.ITEM_DANMAKU.get(), shooter(), self().level());
+	default ItemBulletEntity prepareDanmaku(int life, Vec3 vec, DanmakuBullet type, DyeColor color) {
+		ItemBulletEntity danmaku = new ItemBulletEntity(DanmakuEntities.ITEM_DANMAKU.get(), shooter(), self().level());
 		danmaku.setPos(center());
 		danmaku.setItem(type.get(color).asStack());
-		danmaku.setup(getDamage(type),
+		danmaku.setup(getDamage(type.damage()),
 				life, true, true, vec);
 		return danmaku;
 	}
 
 	@Override
-	default ItemLaserEntity prepareLaser(int life, Vec3 pos, Vec3 vec, float len, YHDanmaku.Laser type, DyeColor color) {
-		ItemLaserEntity danmaku = new ItemLaserEntity(YHEntities.ITEM_LASER.get(), shooter(), self().level());
+	default ItemLaserEntity prepareLaser(int life, Vec3 pos, Vec3 vec, float len, DanmakuLaser type, DyeColor color) {
+		ItemLaserEntity danmaku = new ItemLaserEntity(DanmakuEntities.ITEM_LASER.get(), shooter(), self().level());
 		danmaku.setItem(type.get(color).asStack());
-		danmaku.setup(getDamage(type),
+		danmaku.setup(getDamage(type.damage()),
 				life, len, true, vec);
 		danmaku.setPos(pos);
 		danmaku.setupLength = type.setupLength();
 		return danmaku;
 	}
 
-
-	@Override
 	default ShooterEntity prepareShooter(ShooterData data, SpellCard spell) {
 		ShooterEntity ans = new ShooterEntity(YHEntities.SHOOTER.get(), self().level());
 		ans.setup(shooter(), targetEntity(), data, spell);
@@ -84,10 +92,13 @@ public interface LivingCardHolder extends CardHolder {
 	}
 
 	@Override
-	default void shoot(Entity danmaku) {
+	default void shoot(SimplifiedProjectile danmaku) {
+		shootEntity(danmaku);
+	}
+
+	default void shootEntity(Entity danmaku) {
 		if (self().level() instanceof ServerLevel sl)
 			EntityStorageHelper.fastAdd(sl, danmaku);
 	}
-
 
 }

@@ -8,6 +8,10 @@
     "youkaishomecoming:spell_remilia",
     "youkaishomecoming:spell_yukari_laser",
     "youkaishomecoming:spell_yukari_butterfly",
-    "youkaishomecoming:spell_clownpiece"
+    "youkaishomecoming:spell_clownpiece",
+    {
+      "id": "#danmaku_api:preset_spell",
+      "required": false
+    }
   ]
 }

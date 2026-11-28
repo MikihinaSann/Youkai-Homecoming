@@ -1,7 +1,7 @@
 package dev.xkmc.youkaishomecoming.init;
 
+
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
-import dev.xkmc.fastprojectileapi.render.core.ProjectileRenderHelper;
 import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.TLMRenderHandler;
 import dev.xkmc.youkaishomecoming.content.capability.PowerInfoOverlay;
 import dev.xkmc.youkaishomecoming.content.client.*;
@@ -13,12 +13,11 @@ import dev.xkmc.youkaishomecoming.content.entity.animal.deer.DeerModel;
 import dev.xkmc.youkaishomecoming.content.entity.animal.deer.DeerModelData;
 import dev.xkmc.youkaishomecoming.content.entity.animal.lampery.LampreyModel;
 import dev.xkmc.youkaishomecoming.content.entity.animal.tuna.TunaModel;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuPoofParticle;
 import dev.xkmc.youkaishomecoming.content.entity.fairy.CirnoModel;
 import dev.xkmc.youkaishomecoming.content.entity.reimu.ReimuModel;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.BlackBallModel;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.RumiaModel;
-import dev.xkmc.youkaishomecoming.content.item.danmaku.SpellItem;
+import dev.xkmc.danmakuapi.content.item.SpellItem;
 import dev.xkmc.youkaishomecoming.content.item.fluid.BottleTexture;
 import dev.xkmc.youkaishomecoming.content.item.fluid.BottledDrinkSet;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SlipBottleItem;
@@ -40,7 +39,6 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -66,39 +64,11 @@ public class YHClient {
 					(stack, level, user, index) -> SlipBottleItem.texture(stack));
 			ItemProperties.register(YHItems.SAKE_BOTTLE.get(), YoukaisHomecoming.loc("bottle"),
 					(stack, level, user, index) -> BottleTexture.texture(stack));
-			for (var e : YHDanmaku.Bullet.values())
-				for (var d : DyeColor.values())
-					e.get(d).get().getTypeForRender();
-			for (var e : YHDanmaku.Laser.values())
-				for (var d : DyeColor.values())
-					e.get(d).get().getTypeForRender();
-			ProjectileRenderHelper.setup();
 		});
 
 	}
 
-	@SubscribeEvent
-	public static void registerItemDeco(RegisterItemDecorationsEvent event) {
-		var deco = new DanmakuItemDeco();
-		for (var col : DyeColor.values()) {
-			for (var e : YHDanmaku.Bullet.values()) {
-				event.register(e.get(col), deco);
-			}
-			for (var e : YHDanmaku.Laser.values()) {
-				event.register(e.get(col), deco);
-			}
-		}
-		event.register(YHDanmaku.CUSTOM_SPELL_RING.get(), deco);
-		event.register(YHDanmaku.CUSTOM_SPELL_HOMING.get(), deco);
-		for (var e : SpellItem.LIST) {
-			event.register(e, deco);
-		}
-	}
 
-	@SubscribeEvent
-	public static void registerParticle(RegisterParticleProvidersEvent event) {
-		event.registerSpriteSet(YHDanmaku.POOF.get(), DanmakuPoofParticle.Provider::new);
-	}
 
 	@SubscribeEvent
 	public static void registerOverlay(RegisterGuiOverlaysEvent event) {

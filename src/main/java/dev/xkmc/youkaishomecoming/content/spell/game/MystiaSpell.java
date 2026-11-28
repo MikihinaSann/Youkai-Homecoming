@@ -1,13 +1,15 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.mover.CompositeMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.ZeroMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.mover.CompositeMover;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.mover.ZeroMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +55,7 @@ public class MystiaSpell extends ActualSpellCard {
 						int t0 = 15 - j / 2;
 						int t1 = 30 - j - t0;
 						double speed = 1.6;
-						var e = holder.prepareDanmaku(80, vec, YHDanmaku.Bullet.MENTOS, DyeColor.LIME);
+						var e = holder.prepareDanmaku(80, vec, DanmakuItems.Bullet.MENTOS, DyeColor.LIME);
 						var mover = new CompositeMover();
 						mover.add(j + 1, new ZeroMover(vec, vec, j + 1));
 						var p0 = holder.center();

@@ -1,11 +1,13 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 public class ReimuItemSpell extends ItemSpell {
 
 	@Override
-	public void start(Player player, @Nullable LivingEntity target) {
+	public void start(LivingEntity player, @Nullable LivingEntity target) {
 		super.start(player, target);
 		addTicker(new StateChange());
 		addTicker(new StateChange().setTime(-20));
@@ -36,7 +38,7 @@ public class ReimuItemSpell extends ItemSpell {
 		@SerialClass.SerialField
 		private double termSpeed = 1;
 		@SerialClass.SerialField
-		private YHDanmaku.Bullet bullet = YHDanmaku.Bullet.CIRCLE;
+		private DanmakuItems.Bullet bullet = DanmakuItems.Bullet.CIRCLE;
 		@SerialClass.SerialField
 		private DyeColor color = DyeColor.RED;
 

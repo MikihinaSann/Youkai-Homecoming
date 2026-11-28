@@ -22,7 +22,7 @@
               "function": "minecraft:set_count"
             }
           ],
-          "name": "youkaishomecoming:red_circle_danmaku"
+          "name": "danmaku_api:red_circle_danmaku"
         }
       ],
       "functions": [
@@ -58,7 +58,7 @@
               "function": "minecraft:set_count"
             }
           ],
-          "name": "youkaishomecoming:black_circle_danmaku"
+          "name": "danmaku_api:black_circle_danmaku"
         }
       ],
       "functions": [

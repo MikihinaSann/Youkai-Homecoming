@@ -1,10 +1,12 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 public class RemiliaItemSpell extends ItemSpell {
 
 	@Override
-	public void start(Player player, @Nullable LivingEntity target) {
+	public void start(LivingEntity player, @Nullable LivingEntity target) {
 		super.start(player, target);
 		var nor = DanmakuHelper.getOrientation(dir).normal();
 		addTicker(new Sweep().init(dir, nor, -90,
@@ -65,15 +67,15 @@ public class RemiliaItemSpell extends ItemSpell {
 				double v0 = lowSpeed + (highSpeed - lowSpeed) * rand.nextDouble();
 				int t = (int) Math.ceil(range / v0 * (1 + rand.nextDouble() * 0.1));
 				var d = o.rotateDegrees(a1, a2);
-				var e = holder.prepareDanmaku(t, d.scale(v0), YHDanmaku.Bullet.BUBBLE, DyeColor.RED);
+				var e = holder.prepareDanmaku(t, d.scale(v0), DanmakuItems.Bullet.BUBBLE, DyeColor.RED);
 				holder.shoot(e);
 
 				double mid = 0.6 + 0.3 * rand.nextDouble();
-				e = holder.prepareDanmaku((int) (t / mid * 0.8), d.scale(v0 * mid), YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+				e = holder.prepareDanmaku((int) (t / mid * 0.8), d.scale(v0 * mid), DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 				holder.shoot(e);
 
 				double low = 0.3 + 0.3 * rand.nextDouble();
-				e = holder.prepareDanmaku((int) (t / low * 0.6), d.scale(v0 * low), YHDanmaku.Bullet.BALL, DyeColor.RED);
+				e = holder.prepareDanmaku((int) (t / low * 0.6), d.scale(v0 * low), DanmakuItems.Bullet.BALL, DyeColor.RED);
 				holder.shoot(e);
 			}
 			super.tick(holder, card);

@@ -1,12 +1,14 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
 import dev.xkmc.youkaishomecoming.content.entity.fairy.ClownEntity;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.TrailAction;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.TrailAction;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -51,7 +53,7 @@ public class ClownSpell extends ActualSpellCard {
 			int round = tick / 10;
 			if (tick % DUR / 10 < 4) {
 				var col = kind == 0 ? DyeColor.RED : DyeColor.BLUE;
-				var type = kind == 0 ? YHDanmaku.Bullet.STAR : YHDanmaku.Bullet.SPARK;
+				var type = kind == 0 ? DanmakuItems.Bullet.STAR : DanmakuItems.Bullet.SPARK;
 				addTicker(new Spread().init(col, type, holder.forward(),
 						round % 2 == 0 ? 9 : -9, 0.8, 10));
 			}
@@ -97,7 +99,7 @@ public class ClownSpell extends ActualSpellCard {
 				var o = DanmakuHelper.getOrientation(dir, nor);
 				var dir = o.rotateDegrees(angle);
 				var col = type == 0 ? DyeColor.BLUE : DyeColor.RED;
-				var e = holder.prepareDanmaku(5 + tick * 2, dir.scale(0.5), YHDanmaku.Bullet.MENTOS, col);
+				var e = holder.prepareDanmaku(5 + tick * 2, dir.scale(0.5), DanmakuItems.Bullet.MENTOS, col);
 				if (type == 0) {
 					e.afterExpiry = new SpreadTrail().init(o.rotateDegrees(forward, ver));
 				} else {
@@ -117,7 +119,7 @@ public class ClownSpell extends ActualSpellCard {
 		private DyeColor color = DyeColor.RED;
 
 		@SerialClass.SerialField
-		private YHDanmaku.Bullet type = YHDanmaku.Bullet.BALL;
+		private DanmakuItems.Bullet type = DanmakuItems.Bullet.BALL;
 
 		@SerialClass.SerialField
 		private double w = 3, v = 0.5;
@@ -128,7 +130,7 @@ public class ClownSpell extends ActualSpellCard {
 		@SerialClass.SerialField
 		private Vec3 dir = new Vec3(1, 0, 0);
 
-		public Spread init(DyeColor color, YHDanmaku.Bullet type, Vec3 dir, double w, double v, int duration) {
+		public Spread init(DyeColor color, DanmakuItems.Bullet type, Vec3 dir, double w, double v, int duration) {
 			this.color = color;
 			this.type = type;
 			this.dir = dir;
@@ -174,10 +176,10 @@ public class ClownSpell extends ActualSpellCard {
 
 		@Override
 		public void execute(CardHolder holder, Vec3 pos, Vec3 dir) {
-			var e = holder.prepareLaser(DUR, pos, forward, 60, YHDanmaku.Laser.LASER, DyeColor.BLUE);
+			var e = holder.prepareLaser(DUR, pos, forward, 60, DanmakuItems.Laser.LASER, DyeColor.BLUE);
 			e.setupTime(10, 10, DUR, 10);
 			holder.shoot(e);
-			var b = holder.prepareDanmaku(DUR + 20, Vec3.ZERO, YHDanmaku.Bullet.MENTOS, DyeColor.BLUE);
+			var b = holder.prepareDanmaku(DUR + 20, Vec3.ZERO, DanmakuItems.Bullet.MENTOS, DyeColor.BLUE);
 			b.setPos(pos);
 			holder.shoot(b);
 		}
@@ -192,10 +194,10 @@ public class ClownSpell extends ActualSpellCard {
 			var target = holder.target();
 			if (target == null) return;
 			var forward = target.subtract(pos).normalize();
-			var e = holder.prepareLaser(DUR, pos, forward, 60, YHDanmaku.Laser.LASER, DyeColor.RED);
+			var e = holder.prepareLaser(DUR, pos, forward, 60, DanmakuItems.Laser.LASER, DyeColor.RED);
 			e.setupTime(10, 10, DUR, 10);
 			holder.shoot(e);
-			var b = holder.prepareDanmaku(DUR + 20, Vec3.ZERO, YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+			var b = holder.prepareDanmaku(DUR + 20, Vec3.ZERO, DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 			b.setPos(pos);
 			holder.shoot(b);
 		}

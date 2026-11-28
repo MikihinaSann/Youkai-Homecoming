@@ -97,7 +97,7 @@ public class BossYoukaiEntity extends GeneralYoukaiEntity {
 			return 10;
 		if (source.getEntity() instanceof Player pl && pl.getAbilities().instabuild)
 			return 10;
-		if (source.is(YHDamageTypes.DANMAKU))
+		if (source.is(YHDamageTypes.DANMAKU_TYPE))
 			return 20;
 		if (source.is(DamageTypeTags.BYPASSES_COOLDOWN))
 			return 30;

@@ -1,15 +1,17 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
-import dev.xkmc.youkaishomecoming.content.spell.mover.CompositeMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.PolarMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.ZeroMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.content.spell.mover.CompositeMover;
+import dev.xkmc.danmakuapi.content.spell.mover.PolarMover;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.mover.ZeroMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.sounds.SoundEvents;
@@ -27,7 +29,7 @@ public class YukariSpell extends ActualSpellCard {
 	private int cooldown, vulnerable;
 
 	@Override
-	public DamageSource getDanmakuDamageSource(IYHDanmaku danmaku) {
+	public DamageSource getDanmakuDamageSource(IDanmakuEntity danmaku) {
 		return YHDamageTypes.abyssal(danmaku);
 	}
 
@@ -62,8 +64,8 @@ public class YukariSpell extends ActualSpellCard {
 		}
 		if (cooldown > 0) return;
 		if (dist < 20) {
-			launchButterfly(holder, YHDanmaku.Bullet.BUTTERFLY, DyeColor.CYAN, 1);
-			launchButterfly(holder, YHDanmaku.Bullet.BUTTERFLY, DyeColor.MAGENTA, -1);
+			launchButterfly(holder, DanmakuItems.Bullet.BUTTERFLY, DyeColor.CYAN, 1);
+			launchButterfly(holder, DanmakuItems.Bullet.BUTTERFLY, DyeColor.MAGENTA, -1);
 			cooldown = 60;
 			vulnerable = 20;
 			return;
@@ -106,14 +108,14 @@ public class YukariSpell extends ActualSpellCard {
 		var ori = DanmakuHelper.getOrientation(dir);
 		for (int i = 0; i < 6; i++) {
 			var vec = ori.rotateDegrees(60 * i);
-			var laser = holder.prepareLaser(120, pos, vec, 80, YHDanmaku.Laser.LASER, DyeColor.MAGENTA);
+			var laser = holder.prepareLaser(120, pos, vec, 80, DanmakuItems.Laser.LASER, DyeColor.MAGENTA);
 			laser.setupTime(2, 8, 100, 10);
 			holder.shoot(laser);
 		}
 
 		for (int i = 0; i < 6; i++) {
 			var vec = ori.rotateDegrees(60 * i);
-			var e = holder.prepareDanmaku(40, Vec3.ZERO, YHDanmaku.Bullet.BUBBLE, DyeColor.PURPLE);
+			var e = holder.prepareDanmaku(40, Vec3.ZERO, DanmakuItems.Bullet.BUBBLE, DyeColor.PURPLE);
 			e.setPos(pos);
 			e.mover = new RectMover(pos, vec.scale(2), Vec3.ZERO);
 			holder.shoot(e);
@@ -123,7 +125,7 @@ public class YukariSpell extends ActualSpellCard {
 			for (int k = -2; k <= 2; k++) {
 				var vec = ori.rotateDegrees(10 * i, k * 10);
 				for (int j = 0; j < 3; j++) {
-					var e = holder.prepareDanmaku(40, Vec3.ZERO, YHDanmaku.Bullet.BUTTERFLY, DyeColor.PURPLE);
+					var e = holder.prepareDanmaku(40, Vec3.ZERO, DanmakuItems.Bullet.BUTTERFLY, DyeColor.PURPLE);
 					e.setPos(pos);
 					e.mover = new RectMover(pos, vec.scale(1.4 + j * 0.2), Vec3.ZERO);
 					holder.shoot(e);
@@ -132,7 +134,7 @@ public class YukariSpell extends ActualSpellCard {
 		}
 	}
 
-	private void launchButterfly(CardHolder holder, YHDanmaku.Bullet type, DyeColor color, int dire) {
+	private void launchButterfly(CardHolder holder, DanmakuItems.Bullet type, DyeColor color, int dire) {
 		var r = holder.random();
 		var pos = holder.center();
 		DanmakuHelper.Orientation o0 = DanmakuHelper.getOrientation(holder.forward());
@@ -252,7 +254,7 @@ public class YukariSpell extends ActualSpellCard {
 				double sp = speed - dv / n0 * i;
 				var vec = ori.rotateDegrees(d0, d1).scale(sp);
 				int lf = life + rand.nextInt(dl);
-				holder.shoot(holder.prepareDanmaku(lf, vec, YHDanmaku.Bullet.BUBBLE, color));
+				holder.shoot(holder.prepareDanmaku(lf, vec, DanmakuItems.Bullet.BUBBLE, color));
 			}
 			for (int i = 0; i < n1; i++) {
 				double d0 = (rand.nextDouble() * 2 - 1) * dev * i / n1;
@@ -260,14 +262,14 @@ public class YukariSpell extends ActualSpellCard {
 				double sp = speed - dv / n1 * i;
 				var vec = ori.rotateDegrees(d0, d1).scale(sp);
 				int lf = life + rand.nextInt(dl);
-				holder.shoot(holder.prepareDanmaku(lf, vec, YHDanmaku.Bullet.MENTOS, color));
+				holder.shoot(holder.prepareDanmaku(lf, vec, DanmakuItems.Bullet.MENTOS, color));
 			}
 		}
 
 		private void addLaserBeams(CardHolder holder, Vec3 pos, Vec3 dir, double step, double r, DyeColor color) {
 			Vec3 p = pos.add(dir.scale(step));
 			var ori = DanmakuHelper.getOrientation(dir).rotate(Math.PI / 2, r * Math.PI * 2);
-			holder.shoot(holder.prepareLaser(100, p, ori, 80, YHDanmaku.Laser.LASER, color));
+			holder.shoot(holder.prepareLaser(100, p, ori, 80, DanmakuItems.Laser.LASER, color));
 		}
 
 	}

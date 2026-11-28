@@ -1,6 +1,6 @@
 package dev.xkmc.youkaishomecoming.content.entity.youkai;
 
-import dev.xkmc.youkaishomecoming.content.item.danmaku.DanmakuItem;
+import dev.xkmc.danmakuapi.content.item.DanmakuItem;
 import dev.xkmc.youkaishomecoming.init.registrate.YHCriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;

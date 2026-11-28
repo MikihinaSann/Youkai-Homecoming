@@ -3,7 +3,7 @@ package dev.xkmc.youkaishomecoming.content.item.curio.hat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.xkmc.l2library.util.math.MathHelper;
 import dev.xkmc.youkaishomecoming.content.client.ReimuHairbandModel;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
 import dev.xkmc.youkaishomecoming.content.entity.reimu.ReimuModel;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
@@ -50,7 +50,7 @@ public class ReimuHairbandItem extends TouhouHatItem {
 	}
 
 	@Override
-	public DamageSource modifyDamageType(ItemStack stack, LivingEntity le, IYHDanmaku danmaku, DamageSource type) {
+	public DamageSource modifyDamageType(ItemStack stack, LivingEntity le, IDanmakuEntity danmaku, DamageSource type) {
 		return YHDamageTypes.abyssal(danmaku);
 	}
 

@@ -1,17 +1,22 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.fastprojectileapi.entity.ProjectileMovement;
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuEntity;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.youkaishomecoming.content.entity.reimu.ReimuEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
-import dev.xkmc.youkaishomecoming.content.item.danmaku.DanmakuItem;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.*;
+import dev.xkmc.danmakuapi.content.item.DanmakuItem;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.TrailAction;
+import dev.xkmc.youkaishomecoming.content.spell.spellcard.TargetTracker;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
-import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -52,7 +57,7 @@ public class ReimuSpell extends ActualSpellCard {
 				var dir = target.subtract(holder.center()).normalize();
 				var ori = DanmakuHelper.getOrientation(dir).rotateDegrees(holder.random().nextDouble() * 120 + 30, 0);
 				var sec = DanmakuHelper.getOrientation(ori).rotateDegrees(90, holder.random().nextDouble() * 120 - 60);
-				sequence(holder, dist, ori, sec, 10, -0.6, 1, 5, 10, 2d, YHDanmaku.Bullet.BALL);
+				sequence(holder, dist, ori, sec, 10, -0.6, 1, 5, 10, 2d, DanmakuItems.Bullet.BALL);
 			}
 		}
 		if (border)
@@ -134,14 +139,14 @@ public class ReimuSpell extends ActualSpellCard {
 		double speed = Mth.clamp(dist / 30, 1.5, 3);
 		for (int i = 0; i < 8; i++) {
 			var dir = ori.rotateDegrees(360d / 8 * i - angle);
-			var e = holder.prepareDanmaku(40, dir.scale(speed), YHDanmaku.Bullet.BALL, DyeColor.YELLOW);
+			var e = holder.prepareDanmaku(40, dir.scale(speed), DanmakuItems.Bullet.BALL, DyeColor.YELLOW);
 			holder.shoot(e);
 		}
 	}
 
 	@Override
-	public DamageSource getDanmakuDamageSource(IYHDanmaku danmaku) {
-		if (danmaku instanceof ItemDanmakuEntity e) {
+	public DamageSource getDanmakuDamageSource(IDanmakuEntity danmaku) {
+		if (danmaku instanceof ItemBulletEntity e) {
 			if (e.getItem().getItem() instanceof DanmakuItem i) {
 				if (i.color == DyeColor.BLUE || i.color == DyeColor.YELLOW) {
 					return YHDamageTypes.abyssal(danmaku);
@@ -170,20 +175,20 @@ public class ReimuSpell extends ActualSpellCard {
 			for (int i = 0; i < 3; i++) {
 				ori = DanmakuHelper.getOrientation(dir).rotateDegrees(120 * (i + 0.5), 0);
 				sec = DanmakuHelper.getOrientation(ori).rotateDegrees(90, -45);
-				sequence(holder, dist, ori, sec, 6, 0, 2, n, m, 360d / n / m, YHDanmaku.Bullet.BUBBLE);
+				sequence(holder, dist, ori, sec, 6, 0, 2, n, m, 360d / n / m, DanmakuItems.Bullet.BUBBLE);
 			}
 		} else {
 			var dist = holder.center().distanceTo(target);
 			var dir = target.subtract(holder.center()).normalize();
 			var ori = DanmakuHelper.getOrientation(dir).rotateDegrees(holder.random().nextDouble() * 120 + 30, 0);
 			var sec = DanmakuHelper.getOrientation(ori).rotateDegrees(90, holder.random().nextDouble() * 60 - 30);
-			sequence(holder, dist, ori, sec, 6, 0, 2, 8, 5, 360d / 8 / 5, YHDanmaku.Bullet.BUBBLE);
+			sequence(holder, dist, ori, sec, 6, 0, 2, 8, 5, 360d / 8 / 5, DanmakuItems.Bullet.BUBBLE);
 		}
 	}
 
 	private void sequence(
 			CardHolder holder, double dist, Vec3 dir, Vec3 ori,
-			double base, double bv, int delay, int n, int step, double angle, YHDanmaku.Bullet bullet
+			double base, double bv, int delay, int n, int step, double angle, DanmakuItems.Bullet bullet
 	) {
 		var le = holder.target();
 		if (le == null) return;
@@ -238,7 +243,7 @@ public class ReimuSpell extends ActualSpellCard {
 		@SerialClass.SerialField
 		private double termSpeed = 1;
 		@SerialClass.SerialField
-		private YHDanmaku.Bullet bullet = YHDanmaku.Bullet.CIRCLE;
+		private DanmakuItems.Bullet bullet = DanmakuItems.Bullet.CIRCLE;
 		@SerialClass.SerialField
 		private DyeColor color = DyeColor.RED;
 
@@ -285,13 +290,13 @@ public class ReimuSpell extends ActualSpellCard {
 		@SerialClass.SerialField
 		private double v0, v1;
 		@SerialClass.SerialField
-		private YHDanmaku.Bullet bullet;
+		private DanmakuItems.Bullet bullet;
 		@SerialClass.SerialField
 		private DyeColor color;
 		@SerialClass.SerialField
 		private TrailAction next;
 
-		public HomingTrail setup(int life, double v0, double v1, YHDanmaku.Bullet bullet, DyeColor color) {
+		public HomingTrail setup(int life, double v0, double v1, DanmakuItems.Bullet bullet, DyeColor color) {
 			this.life = life;
 			this.v0 = v0;
 			this.v1 = v1;
@@ -344,7 +349,7 @@ public class ReimuSpell extends ActualSpellCard {
 							.add(off.scale(-1));
 					int life = (int) Math.min(duration - tick, 40) + holder.random().nextInt(10);
 					var e = holder.prepareDanmaku(life, vel,
-							YHDanmaku.Bullet.BUBBLE, DyeColor.YELLOW);
+							DanmakuItems.Bullet.BUBBLE, DyeColor.YELLOW);
 					e.setPos(pos);
 					holder.shoot(e);
 				}

@@ -1,6 +1,8 @@
 {
   "values": [
-    "youkaishomecoming:custom_spell_ring",
-    "youkaishomecoming:custom_spell_homing"
+    {
+      "id": "#danmaku_api:custom_spell",
+      "required": false
+    }
   ]
 }

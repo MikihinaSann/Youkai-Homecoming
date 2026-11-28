@@ -1,14 +1,17 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
-import dev.xkmc.youkaishomecoming.content.spell.mover.CompositeMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.ZeroMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.spell.mover.CompositeMover;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.mover.ZeroMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -22,7 +25,7 @@ public class SanaeItemSpell extends ItemSpell {
 	private double a0;
 
 	@Override
-	public boolean tick(Player player) {
+	public boolean tick(LivingEntity player) {
 		if (tick == 0) {
 			a0 = player.getRandom().nextDouble() * 360;
 			addTicker(new Star(a0, DyeColor.LIME));
@@ -74,7 +77,7 @@ public class SanaeItemSpell extends ItemSpell {
 					int life = Math.min(50, (int) ((100 - acc * (t0 * t0 * 0.5 + dist / accel)) / (acc * t0)));
 					var e = holder.prepareDanmaku(
 							life + t0 + 5 + n - tick, Vec3.ZERO,
-							YHDanmaku.Bullet.SPARK, color
+							DanmakuItems.Bullet.SPARK, color
 					);
 					var p = pos.add(d.scale(dist));
 					e.setPos(p);

@@ -1,12 +1,14 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.TrailAction;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.spell.spellcard.TrailAction;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.frog.Frog;
@@ -21,7 +23,7 @@ public class CirnoSpell extends ActualSpellCard {
 		super.tick(holder);
 		if (tick % 10 == 0) {
 			if (holder.self() instanceof Mob mob && mob.getTarget() instanceof Frog) {
-				holder.shoot(holder.prepareDanmaku(40, holder.forward(), YHDanmaku.Bullet.CIRCLE, DyeColor.LIGHT_BLUE));
+				holder.shoot(holder.prepareDanmaku(40, holder.forward(), DanmakuItems.Bullet.CIRCLE, DyeColor.LIGHT_BLUE));
 				return;
 			}
 			var le = holder.target();
@@ -75,7 +77,7 @@ public class CirnoSpell extends ActualSpellCard {
 				for (int i = 0; i < n; i++) {
 					var front = o0.rotateDegrees(360.0 / n * i);
 					var vec = front.scale(acc * t0);
-					var e = holder.prepareDanmaku(t0, vec, YHDanmaku.Bullet.MENTOS, DyeColor.LIGHT_BLUE);
+					var e = holder.prepareDanmaku(t0, vec, DanmakuItems.Bullet.MENTOS, DyeColor.LIGHT_BLUE);
 					e.mover = new RectMover(pos, vec, front.scale(-acc));
 					e.afterExpiry = new IcePopsicle().setup(m, t2 + r.nextInt(dt), dr, termSpeed);
 					holder.shoot(e);
@@ -109,7 +111,7 @@ public class CirnoSpell extends ActualSpellCard {
 			var o1 = DanmakuHelper.getOrientation(f1);
 			for (int j = 0; j < count; j++) {
 				var vec = o1.rotateDegrees((j - (count - 1) * 0.5) * dr).scale(speed);
-				var e = holder.prepareDanmaku(life, vec, YHDanmaku.Bullet.BALL, DyeColor.LIGHT_BLUE);
+				var e = holder.prepareDanmaku(life, vec, DanmakuItems.Bullet.BALL, DyeColor.LIGHT_BLUE);
 				e.setPos(pos);
 				e.mover = new RectMover(pos, vec, Vec3.ZERO);
 				holder.shoot(e);

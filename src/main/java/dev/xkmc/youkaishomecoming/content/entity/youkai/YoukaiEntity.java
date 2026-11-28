@@ -1,10 +1,12 @@
 package dev.xkmc.youkaishomecoming.content.entity.youkai;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.fastprojectileapi.collision.EntityStorageHelper;
 import dev.xkmc.fastprojectileapi.collision.UserCacheHolder;
 import dev.xkmc.fastprojectileapi.entity.EntityCachingUser;
 import dev.xkmc.fastprojectileapi.entity.SimplifiedProjectile;
-import dev.xkmc.fastprojectileapi.render.virtual.DanmakuManager;
+import dev.xkmc.danmakuapi.content.virtual.DanmakuManager;
 import dev.xkmc.fastprojectileapi.spellcircle.SpellCircleHolder;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import dev.xkmc.l2serial.serialization.codec.TagCodec;
@@ -12,11 +14,13 @@ import dev.xkmc.l2serial.util.Wrappers;
 import dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.TouhouConditionalSpawns;
 import dev.xkmc.youkaishomecoming.content.capability.GrazeCapability;
 import dev.xkmc.youkaishomecoming.content.capability.GrazeHelper;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuEntity;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.api.IYoukaiEntity;
+import dev.xkmc.danmakuapi.init.registrate.DanmakuEntities;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.youkaishomecoming.content.entity.rumia.RestrictData;
 import dev.xkmc.youkaishomecoming.content.spell.spellcard.LivingCardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.SpellCardWrapper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.SpellCardWrapper;
 import dev.xkmc.youkaishomecoming.events.EffectEventHandlers;
 import dev.xkmc.youkaishomecoming.events.YoukaiFightEvent;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
@@ -50,6 +54,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
@@ -61,7 +66,7 @@ import java.util.Objects;
 
 @SerialClass
 public abstract class YoukaiEntity extends PathfinderMob
-		implements SpellCircleHolder, LivingCardHolder, EntityCachingUser {
+		implements SpellCircleHolder, LivingCardHolder, EntityCachingUser, IYoukaiEntity {
 
 	private static final int GROUND_HEIGHT = 5, ATTEMPT_ABOVE = 3;
 
@@ -213,7 +218,7 @@ public abstract class YoukaiEntity extends PathfinderMob
 	}
 
 	@Override
-	public float getDamage(YHDanmaku.IDanmakuType type) {
+	public float getDamage(int base) {
 		return (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
 	}
 
@@ -233,13 +238,13 @@ public abstract class YoukaiEntity extends PathfinderMob
 	}
 
 	public void shoot(float dmg, int life, Vec3 vec, DyeColor color) {
-		ItemDanmakuEntity danmaku = new ItemDanmakuEntity(YHEntities.ITEM_DANMAKU.get(), this, level());
-		danmaku.setItem(YHDanmaku.Bullet.CIRCLE.get(color).asStack());
+		ItemBulletEntity danmaku = new ItemBulletEntity(DanmakuEntities.ITEM_DANMAKU.get(), this, level());
+		danmaku.setItem(DanmakuItems.Bullet.CIRCLE.get(color).asStack());
 		danmaku.setup(dmg, life, true, true, vec);
 		level().addFreshEntity(danmaku);
 	}
 
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 		if (EffectEventHandlers.isFullCharacter(e)) return;
 		if (targets.contains(e)) {
 			double heal = YHModConfig.COMMON.danmakuHealOnHitTarget.get();
@@ -247,7 +252,7 @@ public abstract class YoukaiEntity extends PathfinderMob
 		}
 	}
 
-	public void onDanmakuImmune(LivingEntity e, IYHDanmaku danmaku, DamageSource source) {
+	public void onDanmakuImmune(LivingEntity e, IDanmakuEntity danmaku, DamageSource source) {
 
 	}
 
@@ -501,8 +506,19 @@ public abstract class YoukaiEntity extends PathfinderMob
 		return true;
 	}
 
+	@Override
 	public boolean shouldHurt(LivingEntity le) {
 		return targets.contains(le);
+	}
+
+	@Override
+	public boolean isTarget(LivingEntity e) {
+		return targets.contains(e);
+	}
+
+	@Override
+	public AABB getBoundingBoxForDanmaku() {
+		return getBoundingBox();
 	}
 
 	@Override
@@ -511,7 +527,7 @@ public abstract class YoukaiEntity extends PathfinderMob
 	}
 
 	@Override
-	public DamageSource getDanmakuDamageSource(IYHDanmaku danmaku) {
+	public DamageSource getDanmakuDamageSource(IDanmakuEntity danmaku) {
 		if (spellCard != null) return spellCard.card.getDanmakuDamageSource(danmaku);
 		return YHDamageTypes.danmaku(danmaku);
 	}
@@ -523,7 +539,7 @@ public abstract class YoukaiEntity extends PathfinderMob
 		setCombatProgress(combatProgress.maxProgress);
 	}
 
-	public void danmakuHitTarget(IYHDanmaku self, DamageSource source, LivingEntity target) {
+	public void danmakuHitTarget(IDanmakuEntity self, DamageSource source, LivingEntity target) {
 		if (combatProgress.progress <= 0) return;
 		if (target instanceof Player player) {
 			var graze = GrazeCapability.HOLDER.get(player);
@@ -549,14 +565,11 @@ public abstract class YoukaiEntity extends PathfinderMob
 	private ArrayList<SimplifiedProjectile> temp;
 	private final ArrayList<SimplifiedProjectile> toBeSent = new ArrayList<>();
 
-	public void shoot(Entity danmaku) {
-		if (danmaku instanceof SimplifiedProjectile proj) {
-			if (temp != null) temp.add(proj);
-			else allDanmakus.add(proj);
-			toBeSent.add(proj);
-		} else {
-			LivingCardHolder.super.shoot(danmaku);
-		}
+	@Override
+	public void shoot(SimplifiedProjectile danmaku) {
+		if (temp != null) temp.add(danmaku);
+		else allDanmakus.add(danmaku);
+		toBeSent.add(danmaku);
 	}
 
 	private boolean removeDanmaku = false;

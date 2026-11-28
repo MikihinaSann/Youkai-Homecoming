@@ -1,10 +1,12 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ClipContext;
@@ -69,7 +71,7 @@ public class RemiliaSpell extends ActualSpellCard {
 			double dr = rand.nextDouble() * p * (1 - p) * 4 * Math.max(1, dist / 20);
 			var pos = holder.center().lerp(target, p * 1.2)
 					.add(o.rotateDegrees(rand.nextDouble() * 360).scale(dr));
-			var e = holder.prepareDanmaku(30, dir.scale(3), YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+			var e = holder.prepareDanmaku(30, dir.scale(3), DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 			e.setPos(pos);
 			holder.shoot(e);
 		}
@@ -115,15 +117,15 @@ public class RemiliaSpell extends ActualSpellCard {
 				double v0 = lowSpeed + (highSpeed - lowSpeed) * rand.nextDouble();
 				int t = (int) Math.ceil(range / v0 * (1 + rand.nextDouble() * 0.1));
 				var d = o.rotateDegrees(a1, a2);
-				var e = holder.prepareDanmaku(t, d.scale(v0), YHDanmaku.Bullet.BUBBLE, DyeColor.RED);
+				var e = holder.prepareDanmaku(t, d.scale(v0), DanmakuItems.Bullet.BUBBLE, DyeColor.RED);
 				holder.shoot(e);
 
 				double mid = 0.6 + 0.3 * rand.nextDouble();
-				e = holder.prepareDanmaku((int) (t / mid * 0.8), d.scale(v0 * mid), YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+				e = holder.prepareDanmaku((int) (t / mid * 0.8), d.scale(v0 * mid), DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 				holder.shoot(e);
 
 				double low = 0.3 + 0.3 * rand.nextDouble();
-				e = holder.prepareDanmaku((int) (t / low * 0.6), d.scale(v0 * low), YHDanmaku.Bullet.BALL, DyeColor.RED);
+				e = holder.prepareDanmaku((int) (t / low * 0.6), d.scale(v0 * low), DanmakuItems.Bullet.BALL, DyeColor.RED);
 				holder.shoot(e);
 			}
 			super.tick(holder, card);
@@ -154,7 +156,7 @@ public class RemiliaSpell extends ActualSpellCard {
 			for (int i = 0; i < count; i++) {
 				Vec3 dir = new Vec3(rand.nextGaussian(), rand.nextGaussian(), rand.nextGaussian()).normalize();
 				int len = rand.nextInt(minLen, maxLen);
-				var l0 = holder.prepareLaser(life, cen, dir, len, YHDanmaku.Laser.LASER, DyeColor.LIGHT_BLUE);
+				var l0 = holder.prepareLaser(life, cen, dir, len, DanmakuItems.Laser.LASER, DyeColor.LIGHT_BLUE);
 				l0.setupTime(10, 10, life, 10);
 				holder.shoot(l0);
 				var pos = cen.add(dir.scale(len));
@@ -162,7 +164,7 @@ public class RemiliaSpell extends ActualSpellCard {
 				double angle = rand.nextDouble() * 360;
 				for (int j = 0; j < spread; j++) {
 					Vec3 dst = o.rotateDegrees(angle + j * 120, 45);
-					var l1 = holder.prepareLaser(life, pos, dst, 80, YHDanmaku.Laser.LASER, DyeColor.LIGHT_BLUE);
+					var l1 = holder.prepareLaser(life, pos, dst, 80, DanmakuItems.Laser.LASER, DyeColor.LIGHT_BLUE);
 					l0.setupTime(20, 10, life, 10);
 					holder.shoot(l1);
 				}

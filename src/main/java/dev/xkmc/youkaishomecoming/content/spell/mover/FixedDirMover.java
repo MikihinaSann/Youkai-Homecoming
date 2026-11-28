@@ -1,6 +1,8 @@
 package dev.xkmc.youkaishomecoming.content.spell.mover;
 
 import dev.xkmc.fastprojectileapi.entity.ProjectileMovement;
+import dev.xkmc.danmakuapi.content.spell.mover.DanmakuMover;
+import dev.xkmc.danmakuapi.content.spell.mover.MoverInfo;
 import dev.xkmc.l2serial.serialization.SerialClass;
 import net.minecraft.world.phys.Vec3;
 

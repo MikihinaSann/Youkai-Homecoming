@@ -1,9 +1,11 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 
@@ -22,7 +24,7 @@ public class SunnySpell extends ActualSpellCard {
 			int n = 40;
 			for (int i = 0; i < n; i++) {
 				var dir = o.rotateDegrees(i * 360d / n + offset).scale(0.5 + col * 0.2);
-				var e = holder.prepareDanmaku(80, dir, YHDanmaku.Bullet.BALL, COLORS[col]);
+				var e = holder.prepareDanmaku(80, dir, DanmakuItems.Bullet.BALL, COLORS[col]);
 				holder.shoot(e);
 			}
 		}

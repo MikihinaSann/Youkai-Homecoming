@@ -1,10 +1,12 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +47,7 @@ public class StarSpell extends ActualSpellCard {
 			if (dir == null) return true;
 			if (tick == 0) {
 				var e = holder.prepareDanmaku(60, dir.scale(0.8),
-						YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+						DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 				holder.shoot(e);
 			}
 			if (tick >= 2) {
@@ -56,7 +58,7 @@ public class StarSpell extends ActualSpellCard {
 					double y = holder.random().nextGaussian() * 10;
 					var vec = o.rotateDegrees(x, y).scale(0.4);
 					var e = holder.prepareDanmaku(80, vec,
-							YHDanmaku.Bullet.SPARK, DyeColor.BLUE);
+							DanmakuItems.Bullet.SPARK, DyeColor.BLUE);
 					e.setPos(p);
 					holder.shoot(e);
 				}

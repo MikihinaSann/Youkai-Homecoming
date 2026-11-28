@@ -1,9 +1,11 @@
 package dev.xkmc.youkaishomecoming.compat.touhoulittlemaid.spell;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
 import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
@@ -34,7 +36,7 @@ public class SmallFairySpell extends ActualSpellCard {
 						var vel = dir.scale(v);
 						int life = (int) (40 / v * (1 + r.nextDouble() * 0.5));
 						var e = holder.prepareDanmaku(life, vel,
-								YHDanmaku.Bullet.BALL, color);
+								DanmakuItems.Bullet.BALL, color);
 						holder.shoot(e);
 					}
 				}

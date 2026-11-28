@@ -6,10 +6,6 @@ import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import dev.ghen.thirst.Thirst;
 import dev.shadowsoffire.gateways.Gateways;
-import dev.xkmc.fastprojectileapi.collision.FastMapInit;
-import dev.xkmc.fastprojectileapi.render.virtual.DanmakuToClientPacket;
-import dev.xkmc.fastprojectileapi.render.virtual.EraseDanmakuToClient;
-import dev.xkmc.fastprojectileapi.spellcircle.SpellCircleConfig;
 import dev.xkmc.l2damagetracker.contents.attack.AttackEventHandler;
 import dev.xkmc.l2library.base.L2Registrate;
 import dev.xkmc.l2library.serial.config.ConfigTypeEntry;
@@ -30,7 +26,7 @@ import dev.xkmc.youkaishomecoming.content.item.fluid.YHFluidHandler;
 import dev.xkmc.youkaishomecoming.content.pot.table.food.YHSushi;
 import dev.xkmc.youkaishomecoming.content.pot.table.item.ModelIngredientData;
 import dev.xkmc.youkaishomecoming.content.pot.table.item.TableItemManager;
-import dev.xkmc.youkaishomecoming.content.spell.custom.screen.SpellSetToServer;
+import dev.xkmc.danmakuapi.content.custom.screen.SpellSetToServer;
 import dev.xkmc.youkaishomecoming.content.spell.game.TouhouSpellCards;
 import dev.xkmc.youkaishomecoming.events.YHAttackListener;
 import dev.xkmc.youkaishomecoming.init.data.*;
@@ -83,17 +79,13 @@ public class YoukaisHomecoming {
 	public static final L2Registrate REGISTRATE = new L2Registrate(MODID);
 
 	public static final PacketHandlerWithConfig HANDLER = new PacketHandlerWithConfig(
-			loc("main"), 2,
+			loc("main"), 3,
 			e -> e.create(FrogSyncPacket.class, NetworkDirection.PLAY_TO_CLIENT),
 			e -> e.create(KoishiStartPacket.class, NetworkDirection.PLAY_TO_CLIENT),
 			e -> e.create(SpellSetToServer.class, NetworkDirection.PLAY_TO_SERVER),
 			e -> e.create(CombatToClient.class, NetworkDirection.PLAY_TO_CLIENT),
-			e -> e.create(GrazeHelper.GrazeToClient.class, NetworkDirection.PLAY_TO_CLIENT),
-			e -> e.create(DanmakuToClientPacket.class, NetworkDirection.PLAY_TO_CLIENT),
-			e -> e.create(EraseDanmakuToClient.class, NetworkDirection.PLAY_TO_CLIENT)
+			e -> e.create(GrazeHelper.GrazeToClient.class, NetworkDirection.PLAY_TO_CLIENT)
 	);
-
-	public static final ConfigTypeEntry<SpellCircleConfig> SPELL = new ConfigTypeEntry<>(HANDLER, "spell_circle", SpellCircleConfig.class);
 
 	public static final RegistryEntry<CreativeModeTab> TAB =
 			REGISTRATE.buildModCreativeTab("block", "Youkai's Homecoming - Utensil and Tools",
@@ -132,6 +124,7 @@ public class YoukaisHomecoming {
 		KoishiAttackCapability.register();
 		FrogGodCapability.register();
 		GrazeCapability.register();
+		dev.xkmc.danmakuapi.api.GrazeHelper.setHandler(new YHGrazeHandler());
 		YHModConfig.init();
 		TableItemManager.init();
 		FilterHolderSet.register();
@@ -206,7 +199,6 @@ public class YoukaisHomecoming {
 			}
 
 		});
-		FastMapInit.init();
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)

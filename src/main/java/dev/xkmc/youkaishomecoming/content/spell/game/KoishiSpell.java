@@ -1,11 +1,13 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -67,7 +69,7 @@ public class KoishiSpell extends ActualSpellCard {
 			double rand = holder.random().nextDouble() * 360;
 			for (int i = 0; i < n; i++) {
 				var dir = o0.rotateDegrees(360d / n * i + rand).scale(speed);
-				var e = holder.prepareDanmaku(40, dir, YHDanmaku.Bullet.BALL, DyeColor.RED);
+				var e = holder.prepareDanmaku(40, dir, DanmakuItems.Bullet.BALL, DyeColor.RED);
 				holder.shoot(e);
 			}
 		}
@@ -85,7 +87,7 @@ public class KoishiSpell extends ActualSpellCard {
 		var pos = holder.center();
 		pos = new Vec3(pos.x + x0, Math.min(pos.y - 15, target.y - 10), pos.z + z0);
 		var dir = new Vec3(x1, c, z1).normalize();
-		var e = holder.prepareLaser(40, pos, dir, 60, YHDanmaku.Laser.LASER, DyeColor.BLUE);
+		var e = holder.prepareLaser(40, pos, dir, 60, DanmakuItems.Laser.LASER, DyeColor.BLUE);
 		e.setupTime(10, 4, 20, 4);
 		holder.shoot(e);
 	}
@@ -104,7 +106,7 @@ public class KoishiSpell extends ActualSpellCard {
 			double d = holder.random().nextDouble() * (max - min) + min + dist;
 			var pos = dir.scale(d + 0.3).add(cen);
 			var forward = o0.rotateDegrees(holder.random().nextDouble() * 360, -30).scale(0.1);
-			var e = holder.prepareDanmaku(40, forward, YHDanmaku.Bullet.CIRCLE, DyeColor.PINK);
+			var e = holder.prepareDanmaku(40, forward, DanmakuItems.Bullet.CIRCLE, DyeColor.PINK);
 			e.setPos(pos);
 			holder.shoot(e);
 		}
@@ -141,7 +143,7 @@ public class KoishiSpell extends ActualSpellCard {
 			if (tick == 0) {
 				double acc = r0 * 2d / t0 / t0;
 				var vec = front.scale(acc * t0);
-				var e = holder.prepareDanmaku(t0, vec, YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+				var e = holder.prepareDanmaku(t0, vec, DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 				e.mover = new RectMover(pos, vec, front.scale(-acc));
 				holder.shoot(e);
 
@@ -150,7 +152,7 @@ public class KoishiSpell extends ActualSpellCard {
 				var p0 = pos.add(front.scale(r0));
 				var vec = le.subtract(p0).normalize().scale(termSpeed);
 				int t = t2 + r.nextInt(dt);
-				var e = holder.prepareDanmaku(t, vec, YHDanmaku.Bullet.MENTOS, DyeColor.RED);
+				var e = holder.prepareDanmaku(t, vec, DanmakuItems.Bullet.MENTOS, DyeColor.RED);
 				e.setPos(p0);
 				e.mover = new RectMover(p0, vec, Vec3.ZERO);
 				holder.shoot(e);

@@ -1,5 +1,7 @@
 package dev.xkmc.youkaishomecoming.init.data;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
@@ -1248,12 +1250,12 @@ public class YHRecipeGen {
 			unlock(pvd, new SimpleFermentationBuilder(YHItems.BLOOD_BOTTLE.fluid.getSource(), YHDrink.SCARLET_MIST.fluid.getSource(), 3600)::unlockedBy, ModItems.RICE.get())
 					.addInput(Items.ROSE_BUSH, 2)
 					.addInput(Items.POPPY)
-					.addInput(YHDanmaku.Bullet.CIRCLE.get(DyeColor.RED), 2)
+					.addInput(DanmakuItems.Bullet.CIRCLE.get(DyeColor.RED), 2)
 					.save(pvd, YHDrink.SCARLET_MIST.item.getId());
 
 			unlock(pvd, new SimpleFermentationBuilder(Fluids.WATER, YHDrink.WIND_PRIESTESSES.fluid.getSource(), 3600)::unlockedBy, ModItems.RICE.get())
 					.addInput(TagRef.GRAIN_RICE, 3)
-					.addInput(YHDanmaku.Bullet.CIRCLE.get(DyeColor.LIME))
+					.addInput(DanmakuItems.Bullet.CIRCLE.get(DyeColor.LIME))
 					.addInput(Items.DANDELION).addInput(YHTagGen.TEA_GREEN).addInput(YHItems.MATCHA)
 					.save(pvd, YHDrink.WIND_PRIESTESSES.item.getId());
 
@@ -1499,7 +1501,7 @@ public class YHRecipeGen {
 			for (var e : DyeColor.values()) {
 				Item dye = ForgeRegistries.ITEMS.getValue(new ResourceLocation(e.getName() + "_dye"));
 				assert dye != null;
-				for (var t : YHDanmaku.Bullet.values()) {
+				for (var t : DanmakuItems.Bullet.values()) {
 					var danmaku = t.get(e).get();
 					unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, danmaku, 8)::unlockedBy, danmaku)
 							.pattern("AAA").pattern("ABA").pattern("AAA")
@@ -1508,7 +1510,7 @@ public class YHRecipeGen {
 							.save(pvd, t.get(e).getId().withSuffix("_recolor"));
 
 				}
-				for (var t : YHDanmaku.Laser.values()) {
+				for (var t : DanmakuItems.Laser.values()) {
 					var danmaku = t.get(e).get();
 					unlock(pvd, ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, danmaku, 8)::unlockedBy, danmaku)
 							.pattern("AAA").pattern("ABA").pattern("AAA")
@@ -1517,33 +1519,33 @@ public class YHRecipeGen {
 							.save(pvd, t.get(e).getId().withSuffix("_recolor"));
 				}
 
-				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, YHDanmaku.Bullet.MENTOS.get(e), 1)::unlockedBy,
-						YHDanmaku.Bullet.BALL.get(e).get())
-						.requires(YHDanmaku.Bullet.BALL.get(e), 2)
-						.save(pvd, YHDanmaku.Bullet.MENTOS.get(e).getId().withSuffix("_upgrade"));
+				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, DanmakuItems.Bullet.MENTOS.get(e), 1)::unlockedBy,
+						DanmakuItems.Bullet.BALL.get(e).get())
+						.requires(DanmakuItems.Bullet.BALL.get(e), 2)
+						.save(pvd, DanmakuItems.Bullet.MENTOS.get(e).getId().withSuffix("_upgrade"));
 
-				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, YHDanmaku.Bullet.BUBBLE.get(e), 1)::unlockedBy,
-						YHDanmaku.Bullet.MENTOS.get(e).get())
-						.requires(YHDanmaku.Bullet.MENTOS.get(e), 2)
-						.save(pvd, YHDanmaku.Bullet.BUBBLE.get(e).getId().withSuffix("_upgrade"));
+				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, DanmakuItems.Bullet.BUBBLE.get(e), 1)::unlockedBy,
+						DanmakuItems.Bullet.MENTOS.get(e).get())
+						.requires(DanmakuItems.Bullet.MENTOS.get(e), 2)
+						.save(pvd, DanmakuItems.Bullet.BUBBLE.get(e).getId().withSuffix("_upgrade"));
 
-				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, YHDanmaku.Bullet.STAR.get(e), 1)::unlockedBy,
-						YHDanmaku.Bullet.SPARK.get(e).get())
-						.requires(YHDanmaku.Bullet.SPARK.get(e), 2)
-						.save(pvd, YHDanmaku.Bullet.STAR.get(e).getId().withSuffix("_upgrade"));
+				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, DanmakuItems.Bullet.STAR.get(e), 1)::unlockedBy,
+						DanmakuItems.Bullet.SPARK.get(e).get())
+						.requires(DanmakuItems.Bullet.SPARK.get(e), 2)
+						.save(pvd, DanmakuItems.Bullet.STAR.get(e).getId().withSuffix("_upgrade"));
 
-				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, YHDanmaku.Laser.PENCIL.get(e), 4)::unlockedBy,
-						YHDanmaku.Laser.LASER.get(e).get())
-						.requires(YHDanmaku.Bullet.BALL.get(e))
-						.requires(YHDanmaku.Laser.LASER.get(e))
-						.save(pvd, YHDanmaku.Laser.PENCIL.get(e).getId().withSuffix("_upgrade"));
+				unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, DanmakuItems.Laser.PENCIL.get(e), 4)::unlockedBy,
+						DanmakuItems.Laser.LASER.get(e).get())
+						.requires(DanmakuItems.Bullet.BALL.get(e))
+						.requires(DanmakuItems.Laser.LASER.get(e))
+						.save(pvd, DanmakuItems.Laser.PENCIL.get(e).getId().withSuffix("_upgrade"));
 			}
 
-			unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, YHDanmaku.CUSTOM_SPELL_RING)::unlockedBy, Items.INK_SAC)
+			unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, DanmakuItems.CUSTOM_SPELL_RING)::unlockedBy, Items.INK_SAC)
 					.requires(YHTagGen.PRESET_SPELL).requires(Items.PAPER).requires(Items.INK_SAC)
 					.save(pvd);
 
-			unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, YHDanmaku.CUSTOM_SPELL_HOMING)::unlockedBy, Items.GLOW_INK_SAC)
+			unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, DanmakuItems.CUSTOM_SPELL_HOMING)::unlockedBy, Items.GLOW_INK_SAC)
 					.requires(YHTagGen.PRESET_SPELL).requires(Items.PAPER).requires(Items.GLOW_INK_SAC)
 					.save(pvd);
 		}

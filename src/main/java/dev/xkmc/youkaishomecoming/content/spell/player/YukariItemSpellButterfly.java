@@ -1,14 +1,16 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
-import dev.xkmc.youkaishomecoming.content.spell.item.PlayerHolder;
-import dev.xkmc.youkaishomecoming.content.spell.mover.CompositeMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.PolarMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.ZeroMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.spell.item.PlayerHolder;
+import dev.xkmc.danmakuapi.content.spell.mover.CompositeMover;
+import dev.xkmc.danmakuapi.content.spell.mover.PolarMover;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.mover.ZeroMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,14 +22,14 @@ import org.jetbrains.annotations.Nullable;
 public class YukariItemSpellButterfly extends ItemSpell {
 
 	@Override
-	public void start(Player player, @Nullable LivingEntity target) {
+	public void start(LivingEntity player, @Nullable LivingEntity target) {
 		super.start(player, target);
 		var holder = new PlayerHolder(player, dir, this, target);
-		launchButterfly(holder, YHDanmaku.Bullet.BUTTERFLY, DyeColor.CYAN, 1);
-		launchButterfly(holder, YHDanmaku.Bullet.BUTTERFLY, DyeColor.MAGENTA, -1);
+		launchButterfly(holder, DanmakuItems.Bullet.BUTTERFLY, DyeColor.CYAN, 1);
+		launchButterfly(holder, DanmakuItems.Bullet.BUTTERFLY, DyeColor.MAGENTA, -1);
 	}
 
-	private void launchButterfly(CardHolder holder, YHDanmaku.Bullet type, DyeColor color, int dire) {
+	private void launchButterfly(CardHolder holder, DanmakuItems.Bullet type, DyeColor color, int dire) {
 		var r = holder.random();
 		var pos = holder.center();
 		DanmakuHelper.Orientation o0 = DanmakuHelper.getOrientation(holder.forward());

@@ -1,9 +1,11 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.item.DyeColor;
 
@@ -20,7 +22,7 @@ public class LunaSpell extends ActualSpellCard {
 				if (i / 4 % 2 == 0) continue;
 				var dir = o.rotateDegrees((i + offset) * 3);
 				var e = holder.prepareDanmaku(40, dir.scale(0.8),
-						YHDanmaku.Bullet.BALL, DyeColor.YELLOW);
+						DanmakuItems.Bullet.BALL, DyeColor.YELLOW);
 				holder.shoot(e);
 			}
 		}

@@ -1,10 +1,12 @@
 package dev.xkmc.youkaishomecoming.content.spell.player;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.item.ItemSpell;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.item.ItemSpell;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 public class YukariItemSpellLaser extends ItemSpell {
 
 	@Override
-	public void start(Player player, @Nullable LivingEntity target) {
+	public void start(LivingEntity player, @Nullable LivingEntity target) {
 		super.start(player, target);
 		addTicker(new LaserAdder());
 	}
@@ -67,7 +69,7 @@ public class YukariItemSpellLaser extends ItemSpell {
 				double sp = speed - dv / n0 * i;
 				var vec = ori.rotateDegrees(d0, d1).scale(sp);
 				int lf = life + rand.nextInt(dl);
-				holder.shoot(holder.prepareDanmaku(lf, vec, YHDanmaku.Bullet.BUBBLE, color));
+				holder.shoot(holder.prepareDanmaku(lf, vec, DanmakuItems.Bullet.BUBBLE, color));
 			}
 			for (int i = 0; i < n1; i++) {
 				double d0 = (rand.nextDouble() * 2 - 1) * dev * i / n1;
@@ -75,14 +77,14 @@ public class YukariItemSpellLaser extends ItemSpell {
 				double sp = speed - dv / n1 * i;
 				var vec = ori.rotateDegrees(d0, d1).scale(sp);
 				int lf = life + rand.nextInt(dl);
-				holder.shoot(holder.prepareDanmaku(lf, vec, YHDanmaku.Bullet.MENTOS, color));
+				holder.shoot(holder.prepareDanmaku(lf, vec, DanmakuItems.Bullet.MENTOS, color));
 			}
 		}
 
 		private void addLaserBeams(CardHolder holder, Vec3 pos, Vec3 dir, double step, double r, DyeColor color) {
 			Vec3 p = pos.add(dir.scale(step));
 			var ori = DanmakuHelper.getOrientation(dir).rotate(Math.PI / 2, r * Math.PI * 2);
-			holder.shoot(holder.prepareLaser(100, p, ori, 80, YHDanmaku.Laser.LASER, color));
+			holder.shoot(holder.prepareLaser(100, p, ori, 80, DanmakuItems.Laser.LASER, color));
 		}
 
 	}

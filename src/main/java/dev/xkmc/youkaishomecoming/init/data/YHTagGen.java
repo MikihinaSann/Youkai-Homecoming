@@ -1,5 +1,8 @@
 package dev.xkmc.youkaishomecoming.init.data;
 
+import dev.xkmc.danmakuapi.init.data.DanmakuTagGen;
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateItemTagsProvider;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
@@ -189,13 +192,21 @@ public class YHTagGen {
 		pvd.addTag(TEA).add(YHCrops.TEA.getFruits())
 				.addTags(TEA_GREEN, TEA_BLACK, TEA_WHITE, TEA_OOLONG, TEA_DARK, TEA_YELLOW);
 		var danmaku = pvd.addTag(DANMAKU);
-		for (var e : YHDanmaku.Bullet.values()) {
-			danmaku.addTag(e.tag);
+		for (var e : DanmakuItems.Bullet.values()) {
+			// Old worlds and datapacks refer to youkaishomecoming:danmaku/<type>; keep that path
+			// as an alias of the library tag that now owns the actual items.
+			TagKey<Item> legacy = item("danmaku/" + e.name);
+			pvd.addTag(legacy).addOptionalTag(e.tag.location());
+			danmaku.addTag(legacy);
 		}
 		var laser = pvd.addTag(LASER);
-		for (var e : YHDanmaku.Laser.values()) {
-			laser.addTag(e.tag);
+		for (var e : DanmakuItems.Laser.values()) {
+			TagKey<Item> legacy = item("laser/" + e.name);
+			pvd.addTag(legacy).addOptionalTag(e.tag.location());
+			laser.addTag(legacy);
 		}
+		pvd.addTag(CUSTOM_SPELL).addOptionalTag(DanmakuTagGen.CUSTOM_SPELL.location());
+		pvd.addTag(PRESET_SPELL).addOptionalTag(DanmakuTagGen.PRESET_SPELL.location());
 		pvd.addTag(DANMAKU_SHOOTER).addTags(DANMAKU, LASER, CUSTOM_SPELL, PRESET_SPELL);
 		pvd.addTag(ItemTags.create(Tags.HIDDEN_FROM_RECIPE_VIEWERS))
 				.addTags(DANMAKU, LASER);

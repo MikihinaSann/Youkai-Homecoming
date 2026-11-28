@@ -1,12 +1,14 @@
 package dev.xkmc.youkaishomecoming.content.spell.game;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.DanmakuHelper;
-import dev.xkmc.youkaishomecoming.content.spell.mover.AttachedMover;
-import dev.xkmc.youkaishomecoming.content.spell.mover.RectMover;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.ActualSpellCard;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.CardHolder;
-import dev.xkmc.youkaishomecoming.content.spell.spellcard.Ticker;
+import dev.xkmc.danmakuapi.content.entity.DanmakuHelper;
+import dev.xkmc.danmakuapi.content.spell.mover.AttachedMover;
+import dev.xkmc.danmakuapi.content.spell.mover.RectMover;
+import dev.xkmc.danmakuapi.content.spell.spellcard.ActualSpellCard;
+import dev.xkmc.danmakuapi.content.spell.spellcard.CardHolder;
+import dev.xkmc.danmakuapi.content.spell.spellcard.Ticker;
 import dev.xkmc.youkaishomecoming.init.registrate.YHDanmaku;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
@@ -77,7 +79,7 @@ public class MarisaSpell extends ActualSpellCard {
 					for (int j = 0; j < 5; j++) {
 						double v = 0.35 + t * 0.2 + Math.sin(tick * 0.1 + i) * 0.15;
 						Vec3 dir = o.rotateDegrees(tick * W1 + 72 * j + 24 * t).scale(v * VEC);
-						var e = holder.prepareDanmaku(40, dir, YHDanmaku.Bullet.SPARK, COLOR[i]);
+						var e = holder.prepareDanmaku(40, dir, DanmakuItems.Bullet.SPARK, COLOR[i]);
 						e.setPos(pos);
 						e.mover = new RectMover(pos, dir, acc);
 						holder.shoot(e);
@@ -111,7 +113,7 @@ public class MarisaSpell extends ActualSpellCard {
 				Vec3 dir = new Vec3(rand.nextGaussian(), 5, rand.nextGaussian()).normalize();
 				var color = rand.nextBoolean() ? DyeColor.RED : DyeColor.BLUE;
 				var e = holder.prepareLaser(60, pos, dir, 80,
-						YHDanmaku.Laser.LASER, color);
+						DanmakuItems.Laser.LASER, color);
 				holder.shoot(e);
 			}
 			super.tick(holder, card);
@@ -139,7 +141,7 @@ public class MarisaSpell extends ActualSpellCard {
 			var cen = holder.center();
 			if (tick == 0) {
 				var e = holder.prepareLaser(1, cen, target, 80,
-						YHDanmaku.Laser.LASER, DyeColor.YELLOW);
+						DanmakuItems.Laser.LASER, DyeColor.YELLOW);
 				e.setupTime(20, 1, 1, 1);
 				e.mover = new AttachedMover();
 				holder.shoot(e);
@@ -162,7 +164,7 @@ public class MarisaSpell extends ActualSpellCard {
 					var vec = o.rotateDegrees(x, y);
 					var v = rand.nextDouble() + 2;
 					var e = holder.prepareDanmaku(40, vec.scale(v),
-							YHDanmaku.Bullet.STAR, DyeColor.WHITE);
+							DanmakuItems.Bullet.STAR, DyeColor.WHITE);
 					e.setPos(pos);
 					holder.shoot(e);
 				}
@@ -173,7 +175,7 @@ public class MarisaSpell extends ActualSpellCard {
 					var vec = o.rotateDegrees(x, y);
 					var v = rand.nextDouble() * 0.3 + 0.6;
 					var e = holder.prepareDanmaku(40, vec.scale(v),
-							YHDanmaku.Bullet.SPARK, DyeColor.YELLOW);
+							DanmakuItems.Bullet.SPARK, DyeColor.YELLOW);
 					e.setPos(cen);
 					holder.shoot(e);
 				}

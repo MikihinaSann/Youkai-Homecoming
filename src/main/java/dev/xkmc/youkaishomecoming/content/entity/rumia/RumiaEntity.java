@@ -1,13 +1,15 @@
 package dev.xkmc.youkaishomecoming.content.entity.rumia;
 
+import dev.xkmc.danmakuapi.init.registrate.DanmakuItems;
+
 import dev.xkmc.l2library.util.math.MathHelper;
 import dev.xkmc.l2serial.serialization.SerialClass;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.IYHDanmaku;
-import dev.xkmc.youkaishomecoming.content.entity.danmaku.ItemDanmakuEntity;
+import dev.xkmc.danmakuapi.api.IDanmakuEntity;
+import dev.xkmc.danmakuapi.content.entity.ItemBulletEntity;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.IYoukaiMerchant;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.MultiHurtByTargetGoal;
 import dev.xkmc.youkaishomecoming.content.entity.youkai.YoukaiEntity;
-import dev.xkmc.youkaishomecoming.content.item.danmaku.DanmakuItem;
+import dev.xkmc.danmakuapi.content.item.DanmakuItem;
 import dev.xkmc.youkaishomecoming.events.EffectEventHandlers;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.YHDamageTypes;
@@ -264,9 +266,9 @@ public class RumiaEntity extends YoukaiEntity implements IYoukaiMerchant {
 	}
 
 	@Override
-	public void onDanmakuHit(LivingEntity e, IYHDanmaku danmaku) {
+	public void onDanmakuHit(LivingEntity e, IDanmakuEntity danmaku) {
 		if (EffectEventHandlers.isFullCharacter(e)) return;
-		if (danmaku instanceof ItemDanmakuEntity d && d.getItem().getItem() instanceof DanmakuItem item) {
+		if (danmaku instanceof ItemBulletEntity d && d.getItem().getItem() instanceof DanmakuItem item) {
 			if (item.color == DyeColor.BLACK) {
 				e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
 				if (!isEx()) return;
@@ -330,11 +332,11 @@ public class RumiaEntity extends YoukaiEntity implements IYoukaiMerchant {
 	private static MerchantOffers getOfferList() {
 		MerchantOffers ans = new MerchantOffers();
 		ans.add(new MerchantOffer(YHFood.COOKED_FLESH.item.asStack(1), YHFood.FLESH.item.asStack(), 64, 0, 0));
-		ans.add(offer(4, YHDanmaku.Bullet.CIRCLE.get(DyeColor.RED).asStack(8)));
-		ans.add(offer(4, YHDanmaku.Bullet.BALL.get(DyeColor.RED).asStack(8)));
-		ans.add(offer(4, YHDanmaku.Bullet.BUTTERFLY.get(DyeColor.RED).asStack(8)));
-		ans.add(offer(4, YHDanmaku.Bullet.SPARK.get(DyeColor.RED).asStack(8)));
-		ans.add(offer(32, YHDanmaku.Laser.LASER.get(DyeColor.RED).asStack(8)));
+		ans.add(offer(4, DanmakuItems.Bullet.CIRCLE.get(DyeColor.RED).asStack(8)));
+		ans.add(offer(4, DanmakuItems.Bullet.BALL.get(DyeColor.RED).asStack(8)));
+		ans.add(offer(4, DanmakuItems.Bullet.BUTTERFLY.get(DyeColor.RED).asStack(8)));
+		ans.add(offer(4, DanmakuItems.Bullet.SPARK.get(DyeColor.RED).asStack(8)));
+		ans.add(offer(32, DanmakuItems.Laser.LASER.get(DyeColor.RED).asStack(8)));
 		return ans;
 	}
 
