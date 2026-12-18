@@ -1,0 +1,22 @@
+accessWidener v2 named
+
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$Condition
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$Context
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$LazyXZCondition
+accessible field net/minecraft/world/level/levelgen/SurfaceRules$Context randomState Lnet/minecraft/world/level/levelgen/RandomState;
+accessible field net/minecraft/world/level/levelgen/SurfaceRules$Context blockX I
+accessible field net/minecraft/world/level/levelgen/SurfaceRules$Context blockZ I
+
+accessible method net/minecraft/data/recipes/SimpleCookingRecipeBuilder <init> (Lnet/minecraft/data/recipes/RecipeCategory;Lnet/minecraft/world/item/crafting/CookingBookCategory;Lnet/minecraft/world/level/ItemLike;Lnet/minecraft/world/item/crafting/Ingredient;FILnet/minecraft/world/item/crafting/AbstractCookingRecipe$Factory;)V
+
+accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher renderers Ljava/util/Map;
+
+# l2core EffectBuilder
+accessible field net/minecraft/world/effect/MobEffectInstance amplifier I
+accessible field net/minecraft/world/effect/MobEffectInstance duration I
+accessible field net/minecraft/world/effect/MobEffectInstance visible Z
+accessible field net/minecraft/world/effect/MobEffectInstance ambient Z
+accessible field net/minecraft/world/effect/MobEffectInstance showIcon Z
+
+accessible field net/minecraft/client/renderer/entity/ItemRenderer itemColors Lnet/minecraft/client/color/item/ItemColors;
+

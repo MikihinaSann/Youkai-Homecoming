@@ -2,14 +2,17 @@
 	"required": true,
 	"priority": 1000,
 	"package": "dev.xkmc.youkaishomecoming.mixin",
-	"compatibilityLevel": "JAVA_17",
+	"refmap": "youkaisfeasts-refmap.json",
+	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"AddItemModifierAccessor",
-		"CookingPotRecipeAccessor",
 		"ItemAccessor",
+		"RegistrateRecipeProviderMixin",
+		"LootTableProviderMixin",
+		"BlockLootSubProviderMixin",
 		"effect.EntityMixin",
 		"effect.LivingEntityMixin",
-		"effect.PhantomSpawnerMixin"
+		"effect.PhantomSpawnerMixin",
+		"effect.MilkBucketItemMixin"
 	],
 	"client": [
 		"effect.GameRendererMixin"
