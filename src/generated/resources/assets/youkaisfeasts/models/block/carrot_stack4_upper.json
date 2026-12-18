@@ -19,6 +19,7 @@
     "layer",
     "top"
   ],
+  "loader": "porting_lib:composite",
   "textures": {
     "particle": "youkaisfeasts:block/basket/basket_top"
   }
