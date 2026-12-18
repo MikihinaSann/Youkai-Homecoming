@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,11 +21,10 @@ public class DryingRackRenderer implements BlockEntityRenderer<DryingRackBlockEn
 
 	public void render(DryingRackBlockEntity be, float pTick, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
 		Direction dir = be.getBlockState().getValue(DryingRackBlock.FACING);
-		NonNullList<ItemStack> list = be.getItems();
 		int i = (int) be.getBlockPos().asLong();
 
-		for (int j = 0; j < list.size(); ++j) {
-			ItemStack stack = list.get(j);
+		for (int j = 0; j < be.getSlots(); ++j) {
+			ItemStack stack = be.getItem(j);
 			if (!stack.isEmpty()) {
 				pose.pushPose();
 				pose.translate(0.5F, 1.2f / 16, 0.5F);

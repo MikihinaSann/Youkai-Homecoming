@@ -26,7 +26,7 @@ public class BiomeTagCondition implements LootItemCondition {
 
 	@Override
 	public LootItemConditionType getType() {
-		return YHGLMProvider.BIOME_CHECK.get();
+		return YHLootModifiers.BIOME_CHECK.get();
 	}
 
 	@Override

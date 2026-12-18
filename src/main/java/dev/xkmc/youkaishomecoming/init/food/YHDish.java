@@ -12,8 +12,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.models.generators.BlockModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 import vectorwing.farmersdelight.common.registry.ModEffects;
 
 import java.util.List;

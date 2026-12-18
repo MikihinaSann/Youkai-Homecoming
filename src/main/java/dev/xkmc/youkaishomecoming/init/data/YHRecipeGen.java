@@ -4,14 +4,9 @@ import com.simibubi.create.Create;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.ItemEntry;
-import dev.xkmc.fruitsdelight.init.FruitsDelight;
-import dev.xkmc.fruitsdelight.init.food.FDFood;
-import dev.xkmc.fruitsdelight.init.food.FruitType;
 import dev.xkmc.l2core.serial.ingredients.PotionIngredient;
 import dev.xkmc.l2core.serial.recipe.ConditionalRecipeWrapper;
 import dev.xkmc.youkaishomecoming.compat.create.CreateRecipeGen;
-import dev.xkmc.youkaishomecoming.compat.food.FruitsDelightCompatDrink;
-import dev.xkmc.youkaishomecoming.compat.food.FruitsDelightCompatFood;
 import dev.xkmc.youkaishomecoming.content.block.deco.BasketBlock;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SlipBottleIngredient;
 import dev.xkmc.youkaishomecoming.content.pot.basin.SimpleBasinBuilder;
@@ -48,8 +43,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.Tags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
 import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.tag.ModTags;
@@ -75,7 +71,7 @@ public class YHRecipeGen {
 			pvd.stonecutting(DataIngredient.items(Items.COPPER_BLOCK), RecipeCategory.MISC, YHBlocks.COPPER_TANK);
 			pvd.stonecutting(DataIngredient.items(Items.COPPER_INGOT), RecipeCategory.MISC, YHBlocks.COPPER_FAUCET);
 			pvd.stonecutting(DataIngredient.tag(ItemTags.PLANKS), RecipeCategory.MISC, YHBlocks.STEAMER_LID);
-			pvd.smelting(DataIngredient.items(YHItems.CLAY_SAUCER.get()), RecipeCategory.MISC, YHItems.SAUCER, 0.1f, 200);
+			vanillaCooking(pvd, DataIngredient.items(YHItems.CLAY_SAUCER.get()), YHItems.SAUCER, 0.1f, 200, "smelting");
 			pvd.stonecutting(DataIngredient.items(Items.IRON_INGOT), RecipeCategory.MISC, YHBlocks.IRON_BOWL);
 			pvd.stonecutting(DataIngredient.items(Items.GLASS), RecipeCategory.MISC, YHItems.SAKE_BOTTLE);
 			for (var e : YHBlocks.WoodType.values()) {
@@ -221,7 +217,7 @@ public class YHRecipeGen {
 			steaming(pvd, DataIngredient.items(YHCrops.TEA.getFruits()), YHTea.GREEN.leaves);
 			drying(pvd, DataIngredient.items(YHCrops.TEA.getFruits()), YHTea.WHITE.leaves);
 			drying(pvd, DataIngredient.items(YHTea.GREEN.leaves.get()), YHTea.YELLOW.leaves);
-			pvd.campfire(DataIngredient.items(YHTea.WHITE.leaves.get()), RecipeCategory.MISC, YHTea.OOLONG.leaves, 0.1f, 200);
+			vanillaCooking(pvd, DataIngredient.items(YHTea.WHITE.leaves.get()), YHTea.OOLONG.leaves, 0.1f, 200, "campfire_cooking");
 			unlock(pvd, new SimpleFermentationBuilder(Fluids.EMPTY, 1800)::unlockedBy, YHTea.WHITE.leaves.get())
 					.addInput(YHTea.WHITE.leaves.get()).addOutput(YHTea.BLACK.leaves).save(pvd, YHTea.BLACK.leaves.getId());
 			unlock(pvd, new SimpleFermentationBuilder(Fluids.EMPTY, 1800)::unlockedBy, YHTea.GREEN.leaves.get())
@@ -567,7 +563,7 @@ public class YHRecipeGen {
 		// iron bowl
 		{
 
-			var soy = new SlipBottleIngredient(YHItems.SOY_SAUCE_BOTTLE.source()).toVanilla();
+			var soy = SlipBottleIngredient.of(YHItems.SOY_SAUCE_BOTTLE.source());
 			{
 				unlock(pvd, new SoupBaseBuilder(YoukaisHomecoming.loc("soy_sauce"))::unlockedBy, YHCrops.SOYBEAN.getSeed())
 						.col(0x7fffffff).add(soy)
@@ -595,7 +591,7 @@ public class YHRecipeGen {
 						.add(soy)
 						.add(Items.RED_MUSHROOM)
 						.add(Items.BROWN_MUSHROOM)
-						.add(Tags.Items.MUSHROOMS)
+						.add(ConventionalItemTags.MUSHROOMS)
 						.save(pvd);
 
 				unlock(pvd, new UnorderedPotRecipeBuilder(YHBowl.HOKKAIDO_SALMON_HOTPOT, 200)::unlockedBy, YHBlocks.IRON_BOWL.asItem())
@@ -1198,43 +1194,17 @@ public class YHRecipeGen {
 			}
 		}
 
-		if (ModList.get().isLoaded(FruitsDelight.MODID)) {
-
-			unlock(pvd, new KettleRecipeBuilder(FruitsDelightCompatDrink.MOON_ROCKET, 100)::unlockedBy, Items.SUGAR)
-					.addIngredient(FDFood.LEMON_SLICE.get())
-					.addIngredient(FDFood.LEMON_SLICE.get())
-					.addIngredient(Items.SUGAR)
-					.save(ConditionalRecipeWrapper.mod(pvd, FruitsDelight.MODID));
-
-			unlock(pvd, new KettleRecipeBuilder(FruitsDelightCompatDrink.LEMON_BLACK_TEA, 100)::unlockedBy, Items.SUGAR)
-					.addIngredient(YHTagGen.TEA_BLACK)
-					.addIngredient(YHTagGen.TEA_BLACK)
-					.addIngredient(FDFood.LEMON_SLICE.get())
-					.addIngredient(Items.SUGAR)
-					.save(ConditionalRecipeWrapper.mod(pvd, FruitsDelight.MODID));
-
-			CookingPotRecipeBuilder.cookingPotRecipe(FruitsDelightCompatFood.PEACH_TAPIOCA.item.get(), 1, 200, 0.1f, Items.BOWL)
-					.setRecipeBookTab(CookingPotRecipeBookTab.DRINKS)
-					.addIngredient(FruitType.PEACH.getFruitTag())
-					.addIngredient(Items.LILY_PAD)
-					.save(ConditionalRecipeWrapper.mod(pvd, FruitsDelight.MODID));
-
-
-			unlock(pvd, ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, FruitsDelightCompatFood.PEACH_YATSUHASHI.item, 2)::unlockedBy, FruitType.PEACH.getFruit())
-					.requires(FruitType.PEACH.getFruitTag())
-					.requires(ModItems.COOKED_RICE.get())
-					.save(ConditionalRecipeWrapper.mod(pvd, FruitsDelight.MODID));
-
-		}
-
-		if (ModList.get().isLoaded(Create.ID)) {
+		if (FabricLoader.getInstance().isModLoaded(Create.ID)) {
 			CreateRecipeGen.onRecipeGen(pvd);
 		}
 
 	}
 
 	private static void food(RegistrateRecipeProvider pvd, YHFood raw, YHFood cooked) {
-		pvd.food(DataIngredient.items(raw.item.get()), RecipeCategory.FOOD, cooked.item, 0.1f);
+		var in = DataIngredient.items(raw.item.get());
+		vanillaCooking(pvd, in, cooked.item, 0.1f, 200, "smelting");
+		vanillaCooking(pvd, in, cooked.item, 0.1f, 100, "smoking");
+		vanillaCooking(pvd, in, cooked.item, 0.1f, 600, "campfire_cooking");
 	}
 
 	private static void cutting(RegistrateRecipeProvider pvd, ItemEntry<?> in, ItemEntry<?> out, int count) {
@@ -1277,7 +1247,39 @@ public class YHRecipeGen {
 			RecipeSerializer<R> ser, AbstractCookingRecipe.Factory<R> fac) {
 		new SimpleCookingRecipeBuilder(category, CookingBookCategory.MISC, result.get(), source.toVanilla(), experience, cookingTime, fac)
 				.unlockedBy("has_" + pvd.safeName(source), source.getCriterion(pvd))
-				.save(pvd, pvd.safeId(result.get()).withPath(e -> typeName + "/" + e + "_from_" + pvd.safeName(source)));
+				.save(wrap(pvd), pvd.safeId(result.get()).withPath(e -> typeName + "/" + e + "_from_" + pvd.safeName(source)));
+	}
+
+	/**
+	 * Registrate's own smelting/campfire helpers save straight into the RegistrateRecipeProvider, which the
+	 * Fabric datagen mixin on SimpleCookingRecipeBuilder cannot call (protected access); route through a wrapper.
+	 */
+	private static void vanillaCooking(RegistrateRecipeProvider pvd, DataIngredient source, Supplier<? extends ItemLike> result,
+									   float experience, int time, String type) {
+		var in = source.toVanilla();
+		var item = result.get();
+		var builder = switch (type) {
+			case "campfire_cooking" -> SimpleCookingRecipeBuilder.campfireCooking(in, RecipeCategory.MISC, item, experience, time);
+			case "smoking" -> SimpleCookingRecipeBuilder.smoking(in, RecipeCategory.FOOD, item, experience, time);
+			default -> SimpleCookingRecipeBuilder.smelting(in, RecipeCategory.MISC, item, experience, time);
+		};
+		builder.unlockedBy("has_" + pvd.safeName(source), source.getCriterion(pvd))
+				.save(wrap(pvd), pvd.safeId(item).withSuffix("_from_" + pvd.safeName(source) + "_" + type));
+	}
+
+	private static net.minecraft.data.recipes.RecipeOutput wrap(RegistrateRecipeProvider pvd) {
+		return new net.minecraft.data.recipes.RecipeOutput() {
+			@Override
+			public void accept(net.minecraft.resources.ResourceLocation id, net.minecraft.world.item.crafting.Recipe<?> recipe,
+							   @org.jetbrains.annotations.Nullable net.minecraft.advancements.AdvancementHolder adv) {
+				pvd.accept(id, recipe, adv);
+			}
+
+			@Override
+			public net.minecraft.advancements.Advancement.Builder advancement() {
+				return pvd.advancement();
+			}
+		};
 	}
 
 	private static void foodCut(RegistrateRecipeProvider pvd,
@@ -1289,7 +1291,7 @@ public class YHRecipeGen {
 	}
 
 	public static <T> T unlock(RegistrateRecipeProvider pvd, BiFunction<String, Criterion<InventoryChangeTrigger.TriggerInstance>, T> func, Item item) {
-		return func.apply("has_" + pvd.safeName(item), DataIngredient.items(item).getCriterion(pvd));
+		return func.apply("has_" + pvd.safeName(BuiltInRegistries.ITEM.getKey(item)), DataIngredient.items(item).getCriterion(pvd));
 	}
 
 }

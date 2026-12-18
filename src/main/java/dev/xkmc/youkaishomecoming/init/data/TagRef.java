@@ -1,27 +1,25 @@
 package dev.xkmc.youkaishomecoming.init.data;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.Tags;
-import vectorwing.farmersdelight.common.tag.CommonTags;
-import vectorwing.farmersdelight.common.tag.ModTags;
 
 public class TagRef {
 
-	public static final TagKey<Item> BERRIES = Tags.Items.FOODS_BERRY;
-	public static final TagKey<Item> BREAD = Tags.Items.FOODS_BREAD;
-	public static final TagKey<Item> BREAD_WHEAT = Tags.Items.FOODS_BREAD;
-	public static final TagKey<Item> CROPS = Tags.Items.CROPS;
-	public static final TagKey<Item> EGGS = Tags.Items.EGGS;
-	public static final TagKey<Item> SEEDS = Tags.Items.SEEDS;
+	public static final TagKey<Item> BERRIES = ConventionalItemTags.BERRY_FOODS;
+	public static final TagKey<Item> BREAD = ConventionalItemTags.BREAD_FOODS;
+	public static final TagKey<Item> BREAD_WHEAT = ConventionalItemTags.BREAD_FOODS;
+	public static final TagKey<Item> CROPS = ConventionalItemTags.CROPS;
+	public static final TagKey<Item> EGGS = ConventionalItemTags.EGGS;
+	public static final TagKey<Item> SEEDS = ConventionalItemTags.SEEDS;
 	public static final TagKey<Item> VEGETABLES = YHTagGen.VEGE;
-	public static final TagKey<Item> VEGETABLES_BEETROOT = Tags.Items.CROPS_BEETROOT;
-	public static final TagKey<Item> VEGETABLES_CARROT = Tags.Items.CROPS_CARROT;
-	public static final TagKey<Item> VEGETABLES_POTATO = Tags.Items.CROPS_POTATO;
+	public static final TagKey<Item> VEGETABLES_BEETROOT = ConventionalItemTags.BEETROOT_CROPS;
+	public static final TagKey<Item> VEGETABLES_CARROT = ConventionalItemTags.CARROT_CROPS;
+	public static final TagKey<Item> VEGETABLES_POTATO = ConventionalItemTags.POTATO_CROPS;
 	public static final TagKey<Item> TOOLS_PICKAXES = ItemTags.PICKAXES;
 	public static final TagKey<Item> TOOLS_SHOVELS = ItemTags.SHOVELS;
 
@@ -47,8 +45,8 @@ public class TagRef {
 	public static final TagKey<Item> RAW_FISHES_SALMON = commonItemTag("foods/raw_salmon");
 	public static final TagKey<Item> TOOLS_KNIFE = commonItemTag("tools/knife");
 	public static final TagKey<Item> VEGETABLES_ONION = CROPS_ONION;
-	public static final TagKey<Item> MILK_BOTTLE = Tags.Items.DRINKS_MILK;
-	public static final TagKey<Item> RAW_MEAT = Tags.Items.FOODS_RAW_MEAT;
+	public static final TagKey<Item> MILK_BOTTLE = TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "drinks/milk"));
+	public static final TagKey<Item> RAW_MEAT = ConventionalItemTags.RAW_MEAT_FOODS;
 
 
 	public static final TagKey<Item> SNACKS = modItemTag("snacks");
@@ -65,20 +63,16 @@ public class TagRef {
 	public static final TagKey<Block> WILD_CROPS = modBlockTag("wild_crops");
 	public static final TagKey<Block> ROPES = modBlockTag("ropes");
 
-	private static TagKey<Block> commonBlockTag(String path) {
-		return BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", path));
-	}
-
 	private static TagKey<Item> commonItemTag(String path) {
-		return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", path));
+		return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
 	}
 
 	private static TagKey<Item> modItemTag(String path) {
-		return ItemTags.create(ResourceLocation.fromNamespaceAndPath("farmersdelight", path));
+		return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("farmersdelight", path));
 	}
 
 	private static TagKey<Block> modBlockTag(String path) {
-		return BlockTags.create(ResourceLocation.fromNamespaceAndPath("farmersdelight", path));
+		return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("farmersdelight", path));
 	}
 
 

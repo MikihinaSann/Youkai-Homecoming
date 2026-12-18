@@ -1,58 +1,23 @@
 package dev.xkmc.youkaishomecoming.events;
 
-import dev.xkmc.youkaishomecoming.compat.curios.CuriosManager;
+import dev.xkmc.youkaishomecoming.compat.trinkets.TrinketsManager;
 import dev.xkmc.youkaishomecoming.content.block.furniture.LeftClickBlock;
-import dev.xkmc.youkaishomecoming.content.item.fluid.SakeFluidWrapper;
-import dev.xkmc.youkaishomecoming.content.item.fluid.SlipFluidWrapper;
-import dev.xkmc.youkaishomecoming.content.pot.base.FluidItemTile;
-import dev.xkmc.youkaishomecoming.content.pot.basin.BasinBlockEntity;
-import dev.xkmc.youkaishomecoming.content.pot.cooking.core.CookingBlockEntity;
-import dev.xkmc.youkaishomecoming.content.pot.ferment.FermentationTankBlockEntity;
-import dev.xkmc.youkaishomecoming.content.pot.kettle.KettleBlockEntity;
-import dev.xkmc.youkaishomecoming.content.pot.rack.DryingRackBlockEntity;
-import dev.xkmc.youkaishomecoming.content.pot.steamer.SteamerBlockEntity;
-import dev.xkmc.youkaishomecoming.content.pot.tank.CopperTankBlockEntity;
-import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
-import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
+import io.github.fabricators_of_create.porting_lib.entity.events.player.PlayerInteractEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TraceableEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-@EventBusSubscriber(modid = YoukaisHomecoming.MODID)
 public class GeneralEventHandlers {
 
-	@SubscribeEvent
-	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-		event.registerItem(Capabilities.FluidHandler.ITEM, SakeFluidWrapper::new, Items.GLASS_BOTTLE, Items.BOWL);
-		event.registerItem(Capabilities.FluidHandler.ITEM, SakeFluidWrapper::new, SakeFluidWrapper.LIST.toArray(Item[]::new));
-		event.registerItem(Capabilities.FluidHandler.ITEM, SlipFluidWrapper::new, SlipFluidWrapper.LIST.toArray(Item[]::new));
-		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, YHBlocks.TANK_BE.get(), CopperTankBlockEntity::getFluidCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.STEAMER_BE.get(), SteamerBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.BASIN_BE.get(), BasinBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, YHBlocks.BASIN_BE.get(), FluidItemTile::getFluidCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.FERMENT_BE.get(), FermentationTankBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, YHBlocks.FERMENT_BE.get(), FluidItemTile::getFluidCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.KETTLE_BE.get(), KettleBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, YHBlocks.KETTLE_BE.get(), FluidItemTile::getFluidCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.SMALL_POT_BE.get(), CookingBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.MID_POT_BE.get(), CookingBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.LARGE_POT_BE.get(), CookingBlockEntity::getItemCap);
-		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, YHBlocks.RACK_BE.get(), DryingRackBlockEntity::getItemCap);
-
+	public static void init() {
+		PlayerInteractEvent.LeftClickBlock.EVENT.register(GeneralEventHandlers::onLeftClickBlock);
 	}
 
-	@SubscribeEvent
-	public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+	private static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
 		if (event.getItemStack().is(Items.DEBUG_STICK)) return;
 		var level = event.getLevel();
 		var pos = event.getPos();
@@ -69,7 +34,7 @@ public class GeneralEventHandlers {
 	}
 
 	public static boolean preventPhantomSpawn(ServerPlayer player) {
-		return player.hasEffect(YHEffects.SOBER) || CuriosManager.hasHead(player, YHItems.CAMELLIA.get(), false);
+		return player.hasEffect(YHEffects.SOBER) || TrinketsManager.hasHead(player, YHItems.CAMELLIA.get(), false);
 	}
 
 	public static boolean supressVibration(Entity self) {

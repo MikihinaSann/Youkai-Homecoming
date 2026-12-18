@@ -4,22 +4,25 @@ import com.simibubi.create.AllFluids;
 import com.simibubi.create.content.fluids.potion.PotionFluidHandler;
 import dev.xkmc.youkaishomecoming.content.item.fluid.IFluidPostEffect;
 import dev.xkmc.youkaishomecoming.content.item.fluid.YHFluidHandler;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.item.HotCocoaItem;
-import vectorwing.farmersdelight.common.item.MilkBottleItem;
 import vectorwing.farmersdelight.common.registry.ModItems;
 
 import java.util.List;
 
+/**
+ * Only referenced from {@code YHFluidHandler.of} behind {@code FabricLoader.isModLoaded("create")}.
+ */
 public class CreateFluidHandler {
 
 	public static @Nullable Object of(FluidStack stack) {
@@ -30,7 +33,8 @@ public class CreateFluidHandler {
 			return new Choco(AllFluids.CHOCOLATE.getBucket().get().getDefaultInstance(), 0xFFF98965);
 		}
 		if (stack.getFluid() == AllFluids.POTION.getSource()) {
-			var ans = PotionFluidHandler.fillBottle(Items.GLASS_BOTTLE.getDefaultInstance(), stack);
+			var ans = PotionFluidHandler.fillBottle(Items.GLASS_BOTTLE.getDefaultInstance(),
+					new com.simibubi.create.infrastructure.fabric.transfer.fluid.FluidStack(stack.getVariant(), stack.getAmount()));
 			var potion = ans.get(DataComponents.POTION_CONTENTS);
 			return new Potion(ans, potion == null ? -1 : potion.getColor());
 		}
@@ -96,7 +100,7 @@ public class CreateFluidHandler {
 			if (potion == null) return null;
 			var ans = new FoodProperties.Builder().alwaysEdible();
 			for (var e : potion.getAllEffects()) {
-				ans.effect(() -> e, 1);
+				ans.effect(new MobEffectInstance(e), 1);
 			}
 			return ans.build();
 		}

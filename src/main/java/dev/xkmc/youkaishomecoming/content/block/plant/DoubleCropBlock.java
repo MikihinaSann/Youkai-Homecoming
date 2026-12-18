@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.CommonHooks;
 
 import javax.annotation.Nullable;
 
@@ -44,10 +43,9 @@ public abstract class DoubleCropBlock extends CropBlock {
 			int i = this.getAge(pState);
 
 			if (i < this.getMaxAge()) {
-				float f = modifySpeed(pState, getGrowthSpeed(pState, pLevel, pPos) * 0.04f);
-				if (CommonHooks.canCropGrow(pLevel, pPos, pState, pRandom.nextFloat() < f)) {
+				float f = modifySpeed(pState, getGrowthSpeed(pState.getBlock(), pLevel, pPos) * 0.04f);
+				if (pRandom.nextFloat() < f) {
 					setGrowth(pLevel, pPos, i + 1, 2);
-					CommonHooks.fireCropGrowPost(pLevel, pPos, pState);
 				}
 			}
 		}

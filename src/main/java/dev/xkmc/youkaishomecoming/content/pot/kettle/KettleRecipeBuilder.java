@@ -10,16 +10,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 public class KettleRecipeBuilder extends BaseRecipeBuilder<KettleRecipeBuilder, KettleRecipe, KettleRecipe, KettleContainer> {
 
 	public KettleRecipeBuilder(IYHFluidHolder output, int time) {
-		this(new FluidStack(output.source(), 1000), time);
+		this(new FluidStack(output.source(), FluidUnits.BUCKET), time);
 	}
 
 	public KettleRecipeBuilder(Fluid output, int time) {
-		this(new FluidStack(output, 1000), time);
+		this(new FluidStack(output, FluidUnits.BUCKET), time);
 	}
 
 	public KettleRecipeBuilder(FluidStack output, int time) {

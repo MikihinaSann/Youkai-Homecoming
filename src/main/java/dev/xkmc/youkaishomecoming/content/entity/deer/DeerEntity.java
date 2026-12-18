@@ -1,5 +1,6 @@
 package dev.xkmc.youkaishomecoming.content.entity.deer;
 
+import com.google.common.base.Suppliers;
 import dev.xkmc.youkaishomecoming.content.entity.common.*;
 import dev.xkmc.youkaishomecoming.content.entity.deer.goal.DeerEatBlockGoal;
 import dev.xkmc.youkaishomecoming.content.entity.deer.goal.DeerPanicGoal;
@@ -33,11 +34,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.Lazy;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class DeerEntity extends Animal implements StateMachineMob {
 
@@ -50,7 +50,7 @@ public class DeerEntity extends Animal implements StateMachineMob {
 	}
 
 	private static final SyncedData DATA = new SyncedData(DeerEntity::defineId);
-	private static final Lazy<Ingredient> FOOD_ITEMS = Lazy.of(() -> Ingredient.of(YHFood.SAKURA_MOCHI.item));//TODO
+	private static final Supplier<Ingredient> FOOD_ITEMS = Suppliers.memoize(() -> Ingredient.of(YHFood.SAKURA_MOCHI.item));
 
 	static final EntityDataAccessor<Integer> TRANSIENT_DATA = DATA.define(SyncedData.INT, 0, null);
 	static final EntityDataAccessor<Integer> FLAGS = DATA.define(SyncedData.INT, 0, "flags");

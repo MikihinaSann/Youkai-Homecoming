@@ -1,11 +1,19 @@
 package dev.xkmc.youkaishomecoming.content.pot.base;
 
 import dev.xkmc.l2core.base.tile.BaseTank;
+import dev.xkmc.l2core.base.tile.IFluidHandler;
 import dev.xkmc.youkaishomecoming.compat.create.CreateFillingTest;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SakeBottleItem;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SlipBottleItem;
 import dev.xkmc.youkaishomecoming.content.item.fluid.YHFluid;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -23,11 +31,6 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
 
 public interface FluidItemTile {
@@ -52,7 +55,7 @@ public interface FluidItemTile {
 		}
 		var mapped = YoukaisHomecoming.FLUID_MAP.getMerged().simpleFluidItems.get(fluid.getFluid());
 		if (mapped != null) {
-			var cont = mapped.item().getDefaultInstance().getCraftingRemainingItem();
+			var cont = mapped.item().getDefaultInstance().getRecipeRemainder();
 			if (!cont.isEmpty() && fluid.getAmount() >= mapped.amount()) {
 				if (ItemStack.isSameItemSameComponents(stack, cont)) {
 					if (level instanceof ServerLevel sl) {
@@ -80,9 +83,9 @@ public interface FluidItemTile {
 		}
 		// fill or take fluid via YH items
 		if (!hasFluid || stack.getItem() instanceof SlipBottleItem || stack.getItem() instanceof SakeBottleItem) {
-			IFluidHandlerItem opt = stack.getCapability(Capabilities.FluidHandler.ITEM);
+			Storage<FluidVariant> opt = FluidStorage.ITEM.find(stack, ContainerItemContext.forPlayerInteraction(player, hand));
 			if (opt != null) {
-				if ((level instanceof ServerLevel sl) && FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {
+				if ((level instanceof ServerLevel sl) && FluidStorageUtil.interactWithFluidStorage(be.getFluidHandler(), player, hand)) {
 					be.notifyTile();
 					sl.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.7f, 1);
 					return ItemInteractionResult.SUCCESS;
@@ -99,7 +102,7 @@ public interface FluidItemTile {
 				if (level instanceof ServerLevel sl) {
 					be.getFluidHandler().fill(new FluidStack(rev, data.amount()), IFluidHandler.FluidAction.EXECUTE);
 					if (!player.isCreative()) {
-						var cont = stack.getCraftingRemainingItem();
+						var cont = stack.getRecipeRemainder();
 						stack.shrink(1);
 						if (!cont.isEmpty())
 							player.getInventory().placeItemBackInInventory(cont);
@@ -113,10 +116,11 @@ public interface FluidItemTile {
 		if (stack.is(Items.POTION)) {
 			var potion = stack.get(DataComponents.POTION_CONTENTS);
 			if (potion != null && potion.is(Potions.WATER)) {
-				var attempt = be.getFluidHandler().fill(new FluidStack(Fluids.WATER, 250), IFluidHandler.FluidAction.SIMULATE);
-				if (attempt == 250) {
+				long water = FluidUnits.mb(250);
+				var attempt = be.getFluidHandler().fill(new FluidStack(Fluids.WATER, water), IFluidHandler.FluidAction.SIMULATE);
+				if (attempt == water) {
 					if (level instanceof ServerLevel sl) {
-						be.getFluidHandler().fill(new FluidStack(Fluids.WATER, 250), IFluidHandler.FluidAction.EXECUTE);
+						be.getFluidHandler().fill(new FluidStack(Fluids.WATER, water), IFluidHandler.FluidAction.EXECUTE);
 						if (!player.isCreative()) {
 							stack.shrink(1);
 							player.getInventory().placeItemBackInInventory(Items.GLASS_BOTTLE.getDefaultInstance());
@@ -152,7 +156,7 @@ public interface FluidItemTile {
 
 	void notifyTile();
 
-	default @Nullable IFluidHandler getFluidCap(@Nullable Direction dir) {
+	default @Nullable Storage<FluidVariant> getFluidCap(@Nullable Direction dir) {
 		return getFluidHandler();
 	}
 

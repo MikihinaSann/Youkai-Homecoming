@@ -1,7 +1,6 @@
 package dev.xkmc.youkaishomecoming.content.pot.table.food;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
-import dev.xkmc.youkaishomecoming.compat.diet.DietTagGen;
 import dev.xkmc.youkaishomecoming.init.food.EffectEntry;
 import dev.xkmc.youkaishomecoming.init.food.FoodType;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
@@ -18,35 +17,34 @@ import java.util.Locale;
 import java.util.function.Function;
 
 public enum YHRolls {
-	SHINNKO_MAKI(FoodType.SIMPLE, 6, 0.8f, FoodModelHelper::hosomaki, List.of(), DietTagGen.GRAINS.tag, DietTagGen.VEGETABLES.tag),
-	KAPPA_MAKI(FoodType.SIMPLE, 6, 0.8f, FoodModelHelper::hosomaki, List.of(), DietTagGen.GRAINS.tag, DietTagGen.VEGETABLES.tag),
+	SHINNKO_MAKI(FoodType.SIMPLE, 6, 0.8f, FoodModelHelper::hosomaki, List.of()),
+	KAPPA_MAKI(FoodType.SIMPLE, 6, 0.8f, FoodModelHelper::hosomaki, List.of()),
 	TEKKA_MAKI(FoodType.SIMPLE, 7, 1f, FoodModelHelper::hosomaki, List.of(
 			new EffectEntry(MobEffects.DOLPHINS_GRACE, 400, 0, 0.2f)
-	), DietTagGen.PROTEINS.tag, DietTagGen.GRAINS.tag),
+	)),
 
-	EGG_FUTOMAKI(FoodType.SIMPLE, 4, 0.8f, FoodModelHelper::futomaki, List.of(), DietTagGen.PROTEINS.tag, DietTagGen.GRAINS.tag),
-	SALMON_FUTOMAKI(FoodType.SIMPLE, 5, 1f, FoodModelHelper::futomaki, List.of(), DietTagGen.PROTEINS.tag, DietTagGen.GRAINS.tag, DietTagGen.VEGETABLES.tag),
-	RAINBOW_FUTOMAKI(FoodType.SIMPLE, 6, 1f, FoodModelHelper::futomaki, List.of(), DietTagGen.PROTEINS.tag, DietTagGen.GRAINS.tag, DietTagGen.VEGETABLES.tag),
+	EGG_FUTOMAKI(FoodType.SIMPLE, 4, 0.8f, FoodModelHelper::futomaki, List.of()),
+	SALMON_FUTOMAKI(FoodType.SIMPLE, 5, 1f, FoodModelHelper::futomaki, List.of()),
+	RAINBOW_FUTOMAKI(FoodType.SIMPLE, 6, 1f, FoodModelHelper::futomaki, List.of()),
 
-	CALIFORNIA_ROLL(FoodType.SIMPLE, 5, 0.9f, FoodModelHelper::cali, List.of(),
-			DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag, DietTagGen.VEGETABLES.tag),
+	CALIFORNIA_ROLL(FoodType.SIMPLE, 5, 0.9f, FoodModelHelper::cali, List.of()),
 	ROE_CALIFORNIA_ROLL(FoodType.SIMPLE, 6, 1f, null, List.of(
 			new EffectEntry(YHEffects.CRABY, 600, 1, 1),
 			new EffectEntry(ModEffects.NOURISHMENT, 600, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag, DietTagGen.VEGETABLES.tag),
+	)),
 	SALMON_LOVER_ROLL(FoodType.SIMPLE, 7, 1.2f, null, List.of(
 			new EffectEntry(MobEffects.CONDUIT_POWER, 400, 0, 0.6f),
 			new EffectEntry(ModEffects.NOURISHMENT, 1200, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag, DietTagGen.VEGETABLES.tag),
+	)),
 	VOLCANO_ROLL(FoodType.SIMPLE, 7, 1.2f, null, List.of(
 			new EffectEntry(MobEffects.DOLPHINS_GRACE, 400, 0, 0.6f),
 			new EffectEntry(ModEffects.NOURISHMENT, 1200, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag, DietTagGen.VEGETABLES.tag),
+	)),
 	RAINBOW_ROLL(FoodType.SIMPLE, 8, 1.2f, null, List.of(
 			new EffectEntry(MobEffects.CONDUIT_POWER, 400, 0, 0.35f),
 			new EffectEntry(MobEffects.DOLPHINS_GRACE, 400, 0, 0.35f),
 			new EffectEntry(ModEffects.NOURISHMENT, 1200, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag, DietTagGen.VEGETABLES.tag),
+	)),
 	;
 
 	@Nullable

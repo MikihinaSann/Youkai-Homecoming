@@ -15,7 +15,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import io.github.fabricators_of_create.porting_lib.attributes.PortingLibAttributes;
 
 public class LampreyEntity extends AbstractFish {
 
@@ -50,7 +50,7 @@ public class LampreyEntity extends AbstractFish {
 		builder = builder.add(Attributes.ARMOR, 0.0);
 		builder = builder.add(Attributes.ATTACK_DAMAGE, 1);
 		builder = builder.add(Attributes.FOLLOW_RANGE, 16.0);
-		builder = builder.add(NeoForgeMod.SWIM_SPEED, 0.5);
+		builder = builder.add(PortingLibAttributes.SWIM_SPEED, 0.5);
 		return builder;
 	}
 

@@ -3,6 +3,7 @@ package dev.xkmc.youkaishomecoming.content.pot.basin;
 import dev.xkmc.l2core.base.tile.BaseBlockEntity;
 import dev.xkmc.l2core.base.tile.BaseContainerListener;
 import dev.xkmc.l2core.base.tile.BaseTank;
+import dev.xkmc.l2core.base.tile.IFluidHandler;
 import dev.xkmc.l2modularblock.tile_api.BlockContainer;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
@@ -21,10 +22,13 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -36,9 +40,14 @@ public class BasinBlockEntity extends BaseBlockEntity implements
 	@SerialField
 	public final BasinItemContainer items = new BasinItemContainer().add(this);
 	@SerialField
-	public final BaseTank fluids = new BaseTank(1, 500).add(this);
+	public final BaseTank fluids = new BaseTank(1, FluidUnits.mb(500)).add(this);
 
-	private final IItemHandler itemHandler = new InvWrapper(items);
+	private final Storage<ItemVariant> itemHandler = InventoryStorage.of(items, null);
+
+	public static void register() {
+		ItemStorage.SIDED.registerForBlockEntity((be, dir) -> be.getItemCap(dir), YHBlocks.BASIN_BE.get());
+		FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.fluids, YHBlocks.BASIN_BE.get());
+	}
 
 	public BasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -72,7 +81,7 @@ public class BasinBlockEntity extends BaseBlockEntity implements
 		fluids.fill(ans, IFluidHandler.FluidAction.EXECUTE);
 		notifyTile();
 		if (level instanceof ServerLevel sl) {
-			var h = fluids.getFluidInTank(0).getAmount() / 1000;
+			var h = fluids.getFluidInTank(0).getAmount() / FluidUnits.BUCKET;
 			var pos = getBlockPos().getCenter();
 			sl.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, copy),
 					pos.x + level.random.nextFloat() * 0.2f - 0.1f,
@@ -99,7 +108,7 @@ public class BasinBlockEntity extends BaseBlockEntity implements
 		sync();
 	}
 
-	public @Nullable IItemHandler getItemCap(@Nullable Direction dir) {
+	public @Nullable Storage<ItemVariant> getItemCap(@Nullable Direction dir) {
 		return itemHandler;
 	}
 

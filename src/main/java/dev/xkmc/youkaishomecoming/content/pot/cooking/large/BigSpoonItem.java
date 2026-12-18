@@ -1,8 +1,14 @@
 package dev.xkmc.youkaishomecoming.content.pot.cooking.large;
 
+import com.google.gson.JsonObject;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
+import io.github.fabricators_of_create.porting_lib.core.PortingLib;
+import io.github.fabricators_of_create.porting_lib.data.ExistingFileHelper;
+import io.github.fabricators_of_create.porting_lib.models.generators.CustomLoaderBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ItemModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.world.InteractionResult;
@@ -14,9 +20,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class BigSpoonItem extends Item {
 
@@ -52,19 +58,54 @@ public class BigSpoonItem extends Item {
 	}
 
 	public static void buildModel(DataGenContext<Item, BigSpoonItem> ctx, RegistrateItemModelProvider pvd) {
-		var itemModel = new ItemModelBuilder(null, pvd.existingFileHelper)
+		var loc = pvd.modLoc("item/" + ctx.getName());
+		var itemModel = new ItemModelBuilder(loc, pvd.existingFileHelper)
 				.parent(new ModelFile.UncheckedModelFile(pvd.mcLoc("item/generated")))
 				.texture("layer0", pvd.modLoc("item/" + ctx.getName()));
-		var blockModel = new ItemModelBuilder(null, pvd.existingFileHelper)
+		var blockModel = new ItemModelBuilder(loc, pvd.existingFileHelper)
 				.parent(new ModelFile.UncheckedModelFile(pvd.modLoc("custom/big_spoon")))
 				.texture("parts", pvd.modLoc("block/bowl/stock/stockpot_parts"))
 				.texture("particle", pvd.modLoc("block/bowl/stock/stockpot_parts"))
 				.renderType("cutout");
 		pvd.getBuilder("item/" + ctx.getName())
 				.guiLight(BlockModel.GuiLight.FRONT)
-				.customLoader(SeparateTransformsModelBuilder::begin)
+				.customLoader(SeparateTransforms::new)
 				.base(blockModel)
 				.perspective(ItemDisplayContext.GUI, itemModel);
+	}
+
+	/**
+	 * Data generator for Porting-Lib's separate_transforms model loader.
+	 */
+	private static class SeparateTransforms extends CustomLoaderBuilder<ItemModelBuilder> {
+
+		private ItemModelBuilder base;
+		private final Map<ItemDisplayContext, ItemModelBuilder> perspectives = new LinkedHashMap<>();
+
+		SeparateTransforms(ItemModelBuilder parent, ExistingFileHelper helper) {
+			super(PortingLib.id("separate_transforms"), parent, helper, false);
+		}
+
+		SeparateTransforms base(ItemModelBuilder base) {
+			this.base = base;
+			return this;
+		}
+
+		SeparateTransforms perspective(ItemDisplayContext ctx, ItemModelBuilder model) {
+			perspectives.put(ctx, model);
+			return this;
+		}
+
+		@Override
+		public JsonObject toJson(JsonObject json) {
+			json = super.toJson(json);
+			json.add("base", base.toJson());
+			JsonObject persp = new JsonObject();
+			perspectives.forEach((k, v) -> persp.add(k.getSerializedName(), v.toJson()));
+			json.add("perspectives", persp);
+			return json;
+		}
+
 	}
 
 }

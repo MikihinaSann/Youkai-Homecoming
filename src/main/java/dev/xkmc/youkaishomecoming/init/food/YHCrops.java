@@ -40,9 +40,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
-import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
@@ -87,12 +85,12 @@ public enum YHCrops {
 
 		var seedBuilder = YHItems.seed(sname, p -> type.item(getPlant(), p));
 		if (seedName != null || name.endsWith("bean")) seedBuilder.tag(Tags.Items.SEEDS);
-		seed = seedBuilder.dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(fruit == null ? 0.5f : 0.3f)).register();
+		seed = seedBuilder.onRegister(i -> net.fabricmc.fabric.api.registry.CompostingChanceRegistry.INSTANCE.add(i, fruit == null ? 0.5f : 0.3f)).register();
 
 		fruits = fruit == null ? seed :
 				(type.eatable() ? YHItems.crop(fruit, p -> new Item(p.food(
 						new FoodProperties.Builder().nutrition(2).saturationModifier(0.3f).build()
-				))) : YHItems.crop(fruit, Item::new)).dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.5f)).register();
+				))) : YHItems.crop(fruit, Item::new)).onRegister(i -> net.fabricmc.fabric.api.registry.CompostingChanceRegistry.INSTANCE.add(i, 0.5f)).register();
 
 		if (type == PlantType.GRAPE) {
 			set = new GrapeVineSet(this);
@@ -205,7 +203,7 @@ public enum YHCrops {
 				.blockstate((ctx, pvd) -> YHCropBlock.buildWildModel(ctx, pvd, this))
 				.item().tag(TagRef.WILD_CROPS_ITEM).model((ctx, pvd) ->
 						pvd.generated(ctx, pvd.modLoc("block/plants/" + getTypeName() + "/wild_" + getName())))
-				.dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.8f)).build()
+				.onRegister(i -> net.fabricmc.fabric.api.registry.CompostingChanceRegistry.INSTANCE.add(i, 0.8f)).build()
 				.tag(TagRef.WILD_CROPS);
 	}
 

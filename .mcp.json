@@ -1,0 +1,19 @@
+{
+	"mcpServers": {
+		"youkai-client": {
+			"type": "http",
+			"url": "http://localhost:38080/mcp"
+		},
+		"youkai-server": {
+			"type": "http",
+			"url": "http://localhost:38081/mcp"
+		},
+		"youkai-agent": {
+			"command": "node",
+			"args": ["C:/Users/nonza/Documents/GitHub/mcp-rogal/agent/src/index.js"],
+			"env": {
+				"MCP_ROGAL_URL": "http://localhost:38080/mcp"
+			}
+		}
+	}
+}

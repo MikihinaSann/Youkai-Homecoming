@@ -109,11 +109,11 @@ public class YHAdvGen {
 				.type(AdvancementType.CHALLENGE);
 		root.create("alcoholic", YHBlocks.FERMENT.asStack(),
 						CriterionBuilder.one(EffectsChangedTrigger.TriggerInstance.hasEffects(
-								MobEffectsPredicate.Builder.effects().and(YHEffects.DRUNK))),
+								MobEffectsPredicate.Builder.effects().and(drunk()))),
 						"Alcoholic", "Brew and drink an alcoholic drink and obtain Drunk effect")
 				.create("passed_out", YHDrink.DASSAI.item.asStack(),
 						CriterionBuilder.one(EffectsChangedTrigger.TriggerInstance.hasEffects(
-								MobEffectsPredicate.Builder.effects().and(YHEffects.DRUNK,
+								MobEffectsPredicate.Builder.effects().and(drunk(),
 										new MobEffectsPredicate.MobEffectInstancePredicate(
 												MinMaxBounds.Ints.atLeast(4), MinMaxBounds.Ints.ANY,
 												Optional.empty(), Optional.empty())))),
@@ -179,6 +179,12 @@ public class YHAdvGen {
 				.type(AdvancementType.CHALLENGE, true, true, false);
 
 		root.finish();
+	}
+
+
+	/** the codec of mob effect predicates only accepts real registry reference holders */
+	private static net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> drunk() {
+		return net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolderOrThrow(YHEffects.DRUNK.key());
 	}
 
 }

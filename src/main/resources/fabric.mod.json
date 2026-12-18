@@ -1,0 +1,53 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "${mod_name}",
+	"description": "${mod_description}",
+	"authors": [
+		"${mod_authors}"
+	],
+	"contact": {
+		"sources": "https://github.com/Youkai-Homecoming/Youkai-Homecoming"
+	},
+	"license": "${mod_license}",
+	"icon": "logo.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.xkmc.youkaishomecoming.init.YoukaisHomecoming"
+		],
+		"client": [
+			"dev.xkmc.youkaishomecoming.init.YHClient"
+		],
+		"fabric-datagen": [
+			"dev.xkmc.youkaishomecoming.init.data.YHDatagen"
+		],
+		"terrablender": [
+			"dev.xkmc.youkaishomecoming.compat.terrablender.Terrablender"
+		],
+		"jei_mod_plugin": [
+			"dev.xkmc.youkaishomecoming.compat.jei.YHJeiPlugin"
+		]
+	},
+	"mixins": [
+		"${mod_id}.mixins.json",
+		"l2damagetracker.mixins.json",
+		"l2harvester.mixins.json"
+	],
+	"accessWidener": "${mod_id}.accesswidener",
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": ">=${fabric_api_version}",
+		"farmersdelight": "*"
+	},
+	"suggests": {
+		"jei": "*",
+		"create": "*",
+		"trinkets": "*",
+		"terrablender": "*",
+		"sereneseasons": "*"
+	}
+}

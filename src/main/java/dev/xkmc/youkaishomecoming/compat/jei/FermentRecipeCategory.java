@@ -13,7 +13,7 @@ import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.fabric.constants.FabricTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.network.chat.Component;
@@ -80,7 +80,7 @@ public class FermentRecipeCategory extends BaseRecipeCategory<SimpleFermentation
 			if (YHFluidHandler.of(recipe.inputFluid) instanceof IYHFluidItem f) {
 				builder.addSlot(RecipeIngredientRole.INPUT, x, y).addItemStack(f.toStack(recipe.inputFluid));
 			} else {
-				builder.addSlot(RecipeIngredientRole.INPUT, x, y).addIngredients(NeoForgeTypes.FLUID_STACK, List.of(recipe.inputFluid));
+				builder.addSlot(RecipeIngredientRole.INPUT, x, y).addIngredient(FabricTypes.FLUID_STACK, YHJeiPlugin.fluid(recipe.inputFluid));
 			}
 		}
 		n = 0;
@@ -110,7 +110,7 @@ public class FermentRecipeCategory extends BaseRecipeCategory<SimpleFermentation
 					builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addItemStack(recipe.defaultBottle);
 					builder.addSlot(RecipeIngredientRole.INPUT, 64, 1).addItemStack(recipe.defaultContainer);
 				} else {
-					builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addIngredients(NeoForgeTypes.FLUID_STACK, List.of(recipe.outputFluid));
+					builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addIngredient(FabricTypes.FLUID_STACK, YHJeiPlugin.fluid(recipe.outputFluid));
 				}
 			}
 		}

@@ -4,13 +4,11 @@ import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
-import dev.xkmc.fruitsdelight.init.FruitsDelight;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import dev.xkmc.l2core.init.reg.registrate.L2Registrate;
 import dev.xkmc.l2core.init.reg.simple.DCReg;
 import dev.xkmc.l2core.init.reg.simple.DCVal;
 import dev.xkmc.l2core.util.DCStack;
-import dev.xkmc.youkaishomecoming.compat.food.FruitsDelightCompatDrink;
-import dev.xkmc.youkaishomecoming.compat.food.FruitsDelightCompatFood;
 import dev.xkmc.youkaishomecoming.content.block.deco.BasketBlock;
 import dev.xkmc.youkaishomecoming.content.block.food.EmptySaucerBlock;
 import dev.xkmc.youkaishomecoming.content.block.food.SurpriseChestBlock;
@@ -35,10 +33,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
-import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
@@ -87,9 +81,9 @@ public class YHItems {
 			YHCrops.register();
 			YHTea.register();
 			CAMELLIA = YoukaisHomecoming.REGISTRATE.item("camellia", CamelliaItem::new).model(CamelliaItem::buildModel)
-					.dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.8f)).register();
+					.onRegister(i -> net.fabricmc.fabric.api.registry.CompostingChanceRegistry.INSTANCE.add(i, 0.8f)).register();
 			MATCHA = crop("matcha", Item::new)
-					.dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.8f)).register();
+					.onRegister(i -> net.fabricmc.fabric.api.registry.CompostingChanceRegistry.INSTANCE.add(i, 0.8f)).register();
 			CUCUMBER_BAG = YHCrops.CUCUMBER.createCrate();
 			RED_GRAPE_CRATE = YHCrops.RED_GRAPE.createCrate();
 			BLACK_GRAPE_CRATE = YHCrops.BLACK_GRAPE.createCrate();
@@ -149,11 +143,6 @@ public class YHItems {
 		YHPotFood.register();
 
 		YHDrink.register();
-
-		if (ModList.get().isLoaded(FruitsDelight.MODID)) {
-			FruitsDelightCompatFood.register();
-			FruitsDelightCompatDrink.register();
-		}
 
 		// feasts
 		{

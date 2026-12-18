@@ -7,7 +7,6 @@ import dev.xkmc.youkaishomecoming.init.data.YHLangData;
 import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,9 +27,9 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 import vectorwing.farmersdelight.common.utility.MathUtils;
+import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -84,7 +83,7 @@ public class DryingRackBlock extends BaseEntityBlock {
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (state.getBlock() != newState.getBlock()) {
 			if (level.getBlockEntity(pos) instanceof DryingRackBlockEntity moka) {
-				Containers.dropContents(level, pos, moka.getItems());
+				moka.dropContents(level, pos);
 				level.updateNeighbourForOutputSignal(pos, this);
 			}
 			super.onRemove(state, level, pos, newState, isMoving);

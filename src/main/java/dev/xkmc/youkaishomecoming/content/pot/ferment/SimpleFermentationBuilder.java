@@ -10,7 +10,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 public class SimpleFermentationBuilder extends BaseRecipeBuilder<
 		SimpleFermentationBuilder,
@@ -24,7 +25,7 @@ public class SimpleFermentationBuilder extends BaseRecipeBuilder<
 	}
 
 	public SimpleFermentationBuilder(Fluid input, Fluid output, int time) {
-		this(new FluidStack(input, 1000), new FluidStack(output, 1000), time);
+		this(new FluidStack(input, FluidUnits.mb(1000)), new FluidStack(output, FluidUnits.mb(1000)), time);
 	}
 
 	public SimpleFermentationBuilder(FluidStack input, FluidStack output, int time) {

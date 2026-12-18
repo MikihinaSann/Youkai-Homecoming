@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import io.github.fabricators_of_create.porting_lib.models.generators.ConfiguredModel;
 
 public class CopperTankBlock extends DelegateEntityBlockImpl {
 

@@ -10,6 +10,7 @@ import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -33,7 +34,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 
 public class BowlBlock extends HorizontalDirectionalBlock implements ISteamerContentBlock, LeftClickBlock {
 
@@ -102,7 +103,7 @@ public class BowlBlock extends HorizontalDirectionalBlock implements ISteamerCon
 	@Override
 	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		var item = food.asItem().getDefaultInstance();
-		var food = item.getFoodProperties(player);
+		var food = item.get(DataComponents.FOOD);
 		if (food == null || !player.canEat(false)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (!stack.isEmpty() && !stack.is(YHBlocks.BIG_SPOON.get()))
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -113,8 +114,13 @@ public class BowlBlock extends HorizontalDirectionalBlock implements ISteamerCon
 		return ItemInteractionResult.SUCCESS;
 	}
 
+	/** The container item left after eating {@code item}, or empty. */
+	public static ItemStack remainder(Item item) {
+		return item.hasCraftingRemainingItem() ? new ItemStack(item.getCraftingRemainingItem()) : ItemStack.EMPTY;
+	}
+
 	protected void consume(BlockState state, Level level, BlockPos pos) {
-		var cont = asItem().getDefaultInstance().getCraftingRemainingItem();
+		var cont = remainder(asItem());
 		if (cont.is(Items.BAMBOO)) {
 			level.setBlockAndUpdate(pos, YHBlocks.BAMBOO_BOWL.getDefaultState()
 					.setValue(BlockStateProperties.HORIZONTAL_FACING,

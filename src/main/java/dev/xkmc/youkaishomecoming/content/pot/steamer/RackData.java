@@ -5,6 +5,7 @@ import dev.xkmc.l2serial.serialization.marker.SerialField;
 import dev.xkmc.youkaishomecoming.content.item.food.FoodBlockItem;
 import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -127,7 +128,7 @@ public class RackData {
 	}
 
 	public static boolean isValid(Level level, ItemStack stack) {
-		if (stack.getFoodProperties(null) != null) return true;
+		if (stack.has(DataComponents.FOOD)) return true;
 		var cont = new SingleRecipeInput(stack);
 		return level.getRecipeManager().getRecipeFor(YHBlocks.STEAM_RT.get(), cont, level).isPresent();
 	}
@@ -142,7 +143,7 @@ public class RackData {
 		double x = pos.getX() + 0.5 + Mth.nextDouble(level.random, -0.1, 0.1);
 		double h = pos.getY() + height;
 		double z = pos.getZ() + 0.5 + Mth.nextDouble(level.random, -0.1, 0.1);
-		if (!level.isClientSide && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS) && !level.restoringBlockSnapshots) {
+		if (!level.isClientSide && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
 			ItemEntity itementity = new ItemEntity(level, x, h, z, stack);
 			itementity.setDefaultPickUpDelay();
 			level.addFreshEntity(itementity);

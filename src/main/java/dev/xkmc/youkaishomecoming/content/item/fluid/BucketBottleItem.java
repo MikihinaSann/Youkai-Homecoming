@@ -1,6 +1,7 @@
 package dev.xkmc.youkaishomecoming.content.item.fluid;
 
 import dev.xkmc.l2core.base.effects.EffectBuilder;
+import dev.xkmc.youkaishomecoming.content.item.food.DynamicFoodItem;
 import dev.xkmc.youkaishomecoming.content.item.food.TooltipUtil;
 import dev.xkmc.youkaishomecoming.init.data.YHLangData;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
@@ -18,14 +19,12 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.Configuration;
 
 import java.util.List;
 
-public class BucketBottleItem extends BlockItem {
+public class BucketBottleItem extends BlockItem implements DynamicFoodItem {
 
 	protected final IYHFluidBottled fluid;
 
@@ -49,7 +48,11 @@ public class BucketBottleItem extends BlockItem {
 		var food = getFoodProperties(stack, player);
 		if (food == null || food == SlipBottleItem.NONE || food.effects().isEmpty())
 			return InteractionResultHolder.pass(stack);
-		return super.use(level, player, hand);
+		if (player.canEat(food.canAlwaysEat())) {
+			player.startUsingItem(hand);
+			return InteractionResultHolder.consume(stack);
+		}
+		return InteractionResultHolder.fail(stack);
 	}
 
 	@Override
@@ -60,13 +63,13 @@ public class BucketBottleItem extends BlockItem {
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
 		var other = stack.getCount() == 1 ? ItemStack.EMPTY : stack.split(stack.getCount() - 1);
-		var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		if (!(handler instanceof SlipFluidWrapper slip)) return stack;
+		var slip = new SlipFluidWrapper(stack);
 		var fluid = slip.getFluid();
-		super.finishUsingItem(stack, level, user);
+		var food = getFoodProperties(stack, user);
+		if (food != null) user.eat(level, stack, food);
 		slip.getContainer().setCount(1);
 		slip.setFluid(fluid);
-		slip.drain(50, IFluidHandler.FluidAction.EXECUTE);
+		slip.drain(SlipBottleItem.SIP, true);
 		if (!other.isEmpty()) {
 			if (user instanceof Player player) {
 				player.getInventory().placeItemBackInInventory(other);
@@ -88,7 +91,7 @@ public class BucketBottleItem extends BlockItem {
 
 	@Override
 	public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-		var food = fluid.asStack(1).getFoodProperties(entity);
+		var food = DynamicFoodItem.get(fluid.asStack(1), entity);
 		if (food == null || food == SlipBottleItem.NONE) return SlipBottleItem.NONE;
 		var builder = new FoodProperties.Builder();
 		if (food.canAlwaysEat()) builder.alwaysEdible();
@@ -102,7 +105,7 @@ public class BucketBottleItem extends BlockItem {
 			} else {
 				ans.setDuration(ins.getDuration() / 5);
 			}
-			builder.effect(() -> ans.ins, e.probability());
+			builder.effect(ans.ins, e.probability());
 		}
 		return builder.build();
 

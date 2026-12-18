@@ -1,16 +1,25 @@
 package dev.xkmc.youkaishomecoming.content.item.fluid;
 
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class SakeFluidWrapper implements IFluidHandlerItem {
+/**
+ * Fabric Transfer storage of single-serving drink items ({@link SakeBottleItem}) and of their empty
+ * containers: a drink item holds exactly {@link IYHFluidItem#amount()} of its fluid and is swapped with
+ * its container when drained, and an empty container accepts exactly one serving of a fluid whose
+ * container it is.
+ */
+public class SakeFluidWrapper {
 
 	public static final List<Item> LIST = new ArrayList<>();
 
@@ -18,114 +27,71 @@ public class SakeFluidWrapper implements IFluidHandlerItem {
 		LIST.add(item);
 	}
 
-	protected ItemStack container;
-
-	public SakeFluidWrapper(ItemStack container) {
-		this.container = container;
+	public static SingleSlotStorage<FluidVariant> storage(ContainerItemContext context) {
+		return new Storage(context);
 	}
 
-	public SakeFluidWrapper(ItemStack container, @Nullable Void v) {
-		this.container = container;
-	}
+	private record Storage(ContainerItemContext context) implements SingleSlotStorage<FluidVariant> {
 
-	@NotNull
-	@Override
-	public ItemStack getContainer() {
-		return container;
-	}
-
-	public boolean canFillFluidType(FluidStack fluid) {
-		return fluid.getFluid() instanceof YHFluid sake &&
-				sake.type.getContainer() == container.getItem();
-	}
-
-	@NotNull
-	public FluidStack getFluid() {
-		Item item = container.getItem();
-		if (item instanceof SakeBottleItem sake)
-			return new FluidStack(sake.getFluid(), sake.getFluid().type.amount());
-		return FluidStack.EMPTY;
-	}
-
-	protected void setFluid(@NotNull FluidStack fluidStack) {
-		if (fluidStack.isEmpty()) {
-			container = container.getCraftingRemainingItem();
-		} else if (fluidStack.getFluid() instanceof YHFluid sake) {
-			container = sake.type.toStack(fluidStack);
-		}
-	}
-
-	@Override
-	public int getTanks() {
-		return 1;
-	}
-
-	@NotNull
-	@Override
-	public FluidStack getFluidInTank(int tank) {
-		return getFluid();
-	}
-
-	@Override
-	public int getTankCapacity(int tank) {
-		return 250;
-	}
-
-	@Override
-	public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-		return stack.isEmpty() || stack.getFluid() instanceof YHFluid sake && sake.type.getContainer() == container.getItem();
-	}
-
-	@Override
-	public int fill(FluidStack resource, FluidAction action) {
-		int cap = getTankCapacity(0);
-		if (resource.getAmount() < cap ||
-				!getFluid().isEmpty() ||
-				!canFillFluidType(resource)) {
+		@Override
+		public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+			StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+			ItemVariant variant = context.getItemVariant();
+			if (variant.isBlank() || variant.getItem() instanceof SakeBottleItem) return 0;
+			if (!(resource.getFluid() instanceof YHFluid sake)) return 0;
+			if (sake.type.getContainer() != variant.getItem()) return 0;
+			long amount = sake.type.amount();
+			if (maxAmount < amount) return 0;
+			if (context.exchange(ItemVariant.of(sake.type.asStack(1)), 1, transaction) == 1) {
+				return amount;
+			}
 			return 0;
 		}
 
-		if (action.execute()) {
-			setFluid(resource);
-		}
-
-		return cap;
-	}
-
-	@NotNull
-	@Override
-	public FluidStack drain(FluidStack resource, FluidAction action) {
-		int cap = getTankCapacity(0);
-		if (container.getCount() != 1 || resource.getAmount() < cap) {
-			return FluidStack.EMPTY;
-		}
-		FluidStack stack = getFluid();
-		if (!stack.isEmpty() && FluidStack.isSameFluidSameComponents(stack, resource)) {
-			if (action.execute()) {
-				setFluid(FluidStack.EMPTY);
+		@Override
+		public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
+			StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+			ItemVariant variant = context.getItemVariant();
+			if (!(variant.getItem() instanceof SakeBottleItem item)) return 0;
+			YHFluid fluid = item.getFluid();
+			long amount = fluid.type.amount();
+			if (maxAmount < amount || !resource.isOf(fluid.getSource())) return 0;
+			Item remain = item.getCraftingRemainingItem();
+			if (remain == null || remain == Items.AIR) {
+				return context.extract(variant, 1, transaction) == 1 ? amount : 0;
 			}
-			return stack;
+			return context.exchange(ItemVariant.of(remain), 1, transaction) == 1 ? amount : 0;
 		}
 
-		return FluidStack.EMPTY;
-	}
-
-	@NotNull
-	@Override
-	public FluidStack drain(int maxDrain, FluidAction action) {
-		int cap = getTankCapacity(0);
-		if (container.getCount() != 1 || maxDrain < cap) {
-			return FluidStack.EMPTY;
+		@Override
+		public boolean isResourceBlank() {
+			return !(context.getItemVariant().getItem() instanceof SakeBottleItem);
 		}
-		FluidStack fluidStack = getFluid();
-		if (!fluidStack.isEmpty()) {
-			if (action.execute()) {
-				setFluid(FluidStack.EMPTY);
+
+		@Override
+		public FluidVariant getResource() {
+			if (context.getItemVariant().getItem() instanceof SakeBottleItem item) {
+				return FluidVariant.of(item.getFluid());
 			}
-			return fluidStack;
+			return FluidVariant.blank();
 		}
 
-		return FluidStack.EMPTY;
+		@Override
+		public long getAmount() {
+			if (context.getItemVariant().getItem() instanceof SakeBottleItem item) {
+				return item.getFluid().type.amount();
+			}
+			return 0;
+		}
+
+		@Override
+		public long getCapacity() {
+			if (context.getItemVariant().getItem() instanceof SakeBottleItem item) {
+				return item.getFluid().type.amount();
+			}
+			return FluidUnits.mb(250);
+		}
+
 	}
 
 }

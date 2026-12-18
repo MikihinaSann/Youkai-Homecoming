@@ -3,17 +3,17 @@ package dev.xkmc.youkaishomecoming.util;
 import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.Minecraft;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.joml.Matrix4f;
@@ -21,6 +21,10 @@ import org.joml.Matrix4f;
 import java.text.NumberFormat;
 import java.util.Optional;
 
+/**
+ * Draws a fluid stack the way JEI's fluid ingredient renderer does, without depending on JEI.
+ */
+@Environment(EnvType.CLIENT)
 public class JEIFluidStackRenderer {
 	private static final Logger LOGGER = LogManager.getLogger();
 
@@ -32,7 +36,7 @@ public class JEIFluidStackRenderer {
 	private final int height;
 
 	public JEIFluidStackRenderer() {
-		this(1000, TEXTURE_SIZE, TEXTURE_SIZE);
+		this(FluidUnits.BUCKET, TEXTURE_SIZE, TEXTURE_SIZE);
 	}
 
 	private JEIFluidStackRenderer(long capacity, int width, int height) {
@@ -52,21 +56,12 @@ public class JEIFluidStackRenderer {
 	}
 
 	private static Optional<TextureAtlasSprite> getStillFluidSprite(FluidStack fluidStack) {
-		Fluid fluid = fluidStack.getFluid();
-		IClientFluidTypeExtensions renderProperties = IClientFluidTypeExtensions.of(fluid);
-		ResourceLocation fluidStill = renderProperties.getStillTexture(fluidStack);
-
-		TextureAtlasSprite sprite = Minecraft.getInstance()
-				.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-				.apply(fluidStill);
-		return Optional.of(sprite)
-				.filter(s -> s.atlasLocation() != MissingTextureAtlasSprite.getLocation());
+		return Optional.ofNullable(FluidVariantRendering.getSprite(fluidStack.getVariant()))
+				.filter(s -> !s.contents().name().equals(MissingTextureAtlasSprite.getLocation()));
 	}
 
 	private static int getColorTint(FluidStack ingredient) {
-		Fluid fluid = ingredient.getFluid();
-		IClientFluidTypeExtensions renderProperties = IClientFluidTypeExtensions.of(fluid);
-		return renderProperties.getTintColor(ingredient);
+		return FluidVariantRendering.getColor(ingredient.getVariant());
 	}
 
 	private void drawFluid(GuiGraphics guiGraphics, final int width, final int height, FluidStack fluidStack) {

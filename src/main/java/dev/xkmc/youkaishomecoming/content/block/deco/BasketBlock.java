@@ -34,9 +34,9 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.loaders.CompositeModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.BlockModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.models.builders.CompositeModelBuilder;
 import org.jetbrains.annotations.Nullable;
 
 public class BasketBlock {
@@ -49,7 +49,7 @@ public class BasketBlock {
 
 	static {
 
-		YoukaisHomecoming.REGISTRATE.defaultCreativeTab(YoukaisHomecoming.TAB.getKey());
+		YoukaisHomecoming.REGISTRATE.defaultCreativeTab(YoukaisHomecoming.TAB.key());
 		BASKET = YoukaisHomecoming.REGISTRATE.block("short_basket", p -> DelegateBlock.newBaseBlock(p,
 						BlockTemplates.HORIZONTAL, new Empty()))
 				.blockstate(BasketBlock::buildBasketModel)
@@ -58,7 +58,7 @@ public class BasketBlock {
 				.tag(BlockTags.MINEABLE_WITH_AXE)
 				.register();
 
-		YoukaisHomecoming.REGISTRATE.defaultCreativeTab(YoukaisHomecoming.CROP.getKey());
+		YoukaisHomecoming.REGISTRATE.defaultCreativeTab(YoukaisHomecoming.CROP.key());
 		Baskets.register();
 	}
 

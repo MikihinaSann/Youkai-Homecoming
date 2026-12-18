@@ -4,14 +4,12 @@ import com.tterrag.registrate.builders.FluidBuilder;
 import com.tterrag.registrate.util.entry.FluidEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiFunction;
-import com.tterrag.registrate.util.nullness.NonNullFunction;
 import dev.xkmc.l2core.init.reg.registrate.L2Registrate;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -24,17 +22,15 @@ public class BottledFluid<T extends SakeBottleItem> implements IYHFluidHolder, I
 	public static final ResourceLocation SOLID_FLOW = YoukaisHomecoming.loc("block/fluid/water_flow");
 	public static final ResourceLocation SOLID_STILL = YoukaisHomecoming.loc("block/fluid/water_still");
 
-	public static <T extends YHFluid> FluidBuilder<T, L2Registrate> virtualFluid(
-			String id, ResourceLocation flow, ResourceLocation still,
-			FluidBuilder.FluidTypeFactory typeFactory, NonNullFunction<BaseFlowingFluid.Properties, T> factory) {
+	public static FluidBuilder<YHFluid, L2Registrate> virtualFluid(
+			String id, ResourceLocation flow, ResourceLocation still, IYHFluidHolder holder) {
 		return YoukaisHomecoming.REGISTRATE.entry(id, (c) -> new VirtualFluidBuilder<>(
 				YoukaisHomecoming.REGISTRATE, YoukaisHomecoming.REGISTRATE,
-				id, c, still, flow, typeFactory, factory));
+				id, c, still, flow, holder::getColor, p -> new YHFluid(p, holder)));
 	}
 
-	public static <T extends YHFluid> FluidBuilder<T, L2Registrate> water(
-			String id, FluidBuilder.FluidTypeFactory typeFactory, NonNullFunction<BaseFlowingFluid.Properties, T> factory) {
-		return virtualFluid(id, WATER_FLOW, WATER_STILL, typeFactory, factory);
+	public static FluidBuilder<YHFluid, L2Registrate> water(String id, IYHFluidHolder holder) {
+		return virtualFluid(id, WATER_FLOW, WATER_STILL, holder);
 	}
 
 	private final String id, path;
@@ -67,8 +63,7 @@ public class BottledFluid<T extends SakeBottleItem> implements IYHFluidHolder, I
 		this.id = id;
 		this.path = path;
 
-		fluid = virtualFluid(id, flow, still, (p, s, f) -> new YHFluidType(p, s, f, this), p -> new YHFluid(p, this))
-				.defaultLang().register();
+		fluid = virtualFluid(id, flow, still, this).defaultLang().register();
 
 		item = YoukaisHomecoming.REGISTRATE
 				.item(itemId, p -> factory.apply(fluid::getSource, p.craftRemainder(container.get())))

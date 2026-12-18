@@ -4,7 +4,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
@@ -61,7 +60,7 @@ public class OverlayUtil implements ClientTooltipPositioner {
 			this.g.pose().pushPose();
 			int z = 400;
 			g.flush();
-			TooltipRenderUtil.renderTooltipBackground(this.g, xf, yf, w, h, z, this.bg, this.bg, this.bs, this.be);
+			renderTooltipBackground(this.g, xf, yf, w, h, z, this.bg, this.bg, this.bs, this.be);
 			g.flush();
 			this.g.pose().translate(0.0F, 0.0F, (float) z);
 			int yi = yf;
@@ -82,6 +81,28 @@ public class OverlayUtil implements ClientTooltipPositioner {
 
 			this.g.pose().popPose();
 		}
+	}
+
+	/**
+	 * {@link net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil#renderTooltipBackground}
+	 * with custom background and border colors
+	 */
+	public static void renderTooltipBackground(GuiGraphics g, int x, int y, int width, int height, int z,
+											   int bgTop, int bgBottom, int borderTop, int borderBottom) {
+		int x0 = x - 3;
+		int y0 = y - 3;
+		int w = width + 3 + 3;
+		int h = height + 3 + 3;
+		g.fill(x0, y0 - 1, x0 + w, y0, z, bgTop);
+		g.fill(x0, y0 + h, x0 + w, y0 + h + 1, z, bgBottom);
+		g.fillGradient(x0, y0, x0 + w, y0 + h, z, bgTop, bgBottom);
+		g.fillGradient(x0 - 1, y0, x0, y0 + h, z, bgTop, bgBottom);
+		g.fillGradient(x0 + w, y0, x0 + w + 1, y0 + h, z, bgTop, bgBottom);
+		int fy = y0 + 1;
+		g.fillGradient(x0, fy, x0 + 1, fy + h - 2, z, borderTop, borderBottom);
+		g.fillGradient(x0 + w - 1, fy, x0 + w, fy + h - 2, z, borderTop, borderBottom);
+		g.fill(x0, fy - 1, x0 + w, fy, z, borderTop);
+		g.fill(x0, fy - 1 + h - 1, x0 + w, fy + h - 1, z, borderBottom);
 	}
 
 	public Vector2ic positionTooltip(int gw, int gh, int x, int y, int tw, int th) {

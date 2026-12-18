@@ -2,7 +2,7 @@ package dev.xkmc.youkaishomecoming.init.data;
 
 import dev.xkmc.l2core.util.ConfigInit;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import io.github.fabricators_of_create.porting_lib.config.ModConfigSpec;
 
 public class YHModConfig {
 
@@ -36,7 +36,7 @@ public class YHModConfig {
 						.defineInRange("udumbaraDuration", 200, 0, 100000);
 				udumbaraFullMoonReduction = builder.text("Udumbara full moon damage reduction")
 						.defineInRange("udumbaraFullMoonReduction", 4, 0, 100);
-		}
+			}
 			builder.pop();
 		}
 

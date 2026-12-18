@@ -23,10 +23,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
-import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedSlottedStorage;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.block.entity.HeatableBlockEntity;
 import vectorwing.farmersdelight.common.registry.ModParticleTypes;
@@ -40,6 +40,12 @@ public class SteamerBlockEntity extends BaseBlockEntity
 
 	public static final int OUTPUT_RATE = 20;
 	public static final int MAX_STACK = 5;
+
+	private static final SlottedStorage<ItemVariant> EMPTY_HANDLER = new CombinedSlottedStorage<ItemVariant, SlottedStorage<ItemVariant>>(List.of());
+
+	public static void register() {
+		ItemStorage.SIDED.registerForBlockEntity((be, dir) -> be.getItemCap(dir), YHBlocks.STEAMER_BE.get());
+	}
 
 	@SerialField
 	public final List<RackData> racks = new ArrayList<>();
@@ -162,22 +168,22 @@ public class SteamerBlockEntity extends BaseBlockEntity
 		sync();
 	}
 
-	private IItemHandlerModifiable selfHandler;
+	private SlottedStorage<ItemVariant> selfHandler;
 
-	private IItemHandlerModifiable getSelfHandler() {
-		if (level == null) return new EmptyItemHandler();
+	private SlottedStorage<ItemVariant> getSelfHandler() {
+		if (level == null) return EMPTY_HANDLER;
 		if (selfHandler != null) return selfHandler;
-		SteamerItemHandler[] handlers = new SteamerItemHandler[racks.size()];
-		for (int i = 0; i < racks.size(); i++)
-			handlers[i] = new SteamerItemHandler(this, level, racks.get(i));
-		selfHandler = new CombinedInvWrapper(handlers);
+		List<SteamerItemHandler> handlers = new ArrayList<>(racks.size());
+		for (var rack : racks)
+			handlers.add(new SteamerItemHandler(this, rack));
+		selfHandler = new CombinedSlottedStorage<ItemVariant, SteamerItemHandler>(handlers);
 		return selfHandler;
 	}
 
-	private IItemHandlerModifiable getCombinedHandler() {
-		if (level == null) return new EmptyItemHandler();
+	private SlottedStorage<ItemVariant> getCombinedHandler() {
+		if (level == null) return EMPTY_HANDLER;
 		if (getBlockState().is(YHBlocks.STEAMER_POT.get())) {
-			List<IItemHandlerModifiable> steamers = new ArrayList<>();
+			List<SlottedStorage<ItemVariant>> steamers = new ArrayList<>();
 			steamers.add(getSelfHandler());
 			BlockPos pos = getBlockPos().above();
 			while (level.getBlockEntity(pos) instanceof SteamerBlockEntity be &&
@@ -187,7 +193,7 @@ public class SteamerBlockEntity extends BaseBlockEntity
 				if (level.isOutsideBuildHeight(pos)) break;
 				if (steamers.size() >= MAX_STACK) break;
 			}
-			return new CombinedInvWrapper(steamers.toArray(IItemHandlerModifiable[]::new));
+			return new CombinedSlottedStorage<ItemVariant, SlottedStorage<ItemVariant>>(steamers);
 		}
 		var pos = getBlockPos();
 		for (int y = 1; y < MAX_STACK; y++) {
@@ -290,7 +296,7 @@ public class SteamerBlockEntity extends BaseBlockEntity
 		return List.of();
 	}
 
-	public @Nullable IItemHandler getItemCap(@Nullable Direction dir) {
+	public @Nullable SlottedStorage<ItemVariant> getItemCap(@Nullable Direction dir) {
 		return getCombinedHandler();
 	}
 

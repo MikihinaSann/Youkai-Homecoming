@@ -5,14 +5,20 @@ import dev.xkmc.l2modularblock.tile_api.TickableBlockEntity;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import dev.xkmc.youkaishomecoming.content.pot.kettle.KettleBlockEntity;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.ResourceAmount;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import org.jetbrains.annotations.Nullable;
 
 @SerialClass
 public class CopperFaucetBlockEntity extends BaseBlockEntity implements TickableBlockEntity {
@@ -37,8 +43,8 @@ public class CopperFaucetBlockEntity extends BaseBlockEntity implements Tickable
 		if (src instanceof CopperTankBlockEntity tank && dst instanceof KettleBlockEntity kettle) {
 			if (!activateHeat(tank, kettle)) return false;
 		}
-		var fsrc = level.getCapability(Capabilities.FluidHandler.BLOCK, srcPos, attached);
-		var fdst = level.getCapability(Capabilities.FluidHandler.BLOCK, dstPos, Direction.UP);
+		var fsrc = FluidStorage.SIDED.find(level, srcPos, attached);
+		var fdst = FluidStorage.SIDED.find(level, dstPos, Direction.UP);
 		if (fsrc == null || fdst == null)
 			return false;
 		level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(BlockStateProperties.OPEN, true));
@@ -75,25 +81,44 @@ public class CopperFaucetBlockEntity extends BaseBlockEntity implements Tickable
 			if (!activateHeat(tank, kettle)) return false;
 			kettle.prepareforHotWater(50);
 		}
-		var fsrc = level.getCapability(Capabilities.FluidHandler.BLOCK, srcPos, attached);
-		var fdst = level.getCapability(Capabilities.FluidHandler.BLOCK, dstPos, Direction.UP);
+		var fsrc = FluidStorage.SIDED.find(level, srcPos, attached);
+		var fdst = FluidStorage.SIDED.find(level, dstPos, Direction.UP);
 		if (fsrc == null || fdst == null)
 			return false;
-		var sdrain = fsrc.drain(50, IFluidHandler.FluidAction.SIMULATE);
-		var fill = fdst.fill(sdrain, IFluidHandler.FluidAction.SIMULATE);
+		// simulate: what can the source give, and how much of it fits into the destination
+		var sdrain = simulateExtract(fsrc);
+		if (sdrain == null)
+			return false;
+		long fill;
+		try (Transaction t = Transaction.openOuter()) {
+			fill = fdst.insert(sdrain.resource(), sdrain.amount(), t);
+		}
 		if (fill <= 0)
 			return false;
-		var drain = fsrc.drain(fill, IFluidHandler.FluidAction.EXECUTE);
-		cache = drain.copy();
+		long amount;
+		try (Transaction t = Transaction.openOuter()) {
+			long drained = fsrc.extract(sdrain.resource(), fill, t);
+			if (drained != fill || fdst.insert(sdrain.resource(), drained, t) != drained)
+				return false;
+			amount = drained;
+			t.commit();
+		}
+		cache = new FluidStack(sdrain.resource(), amount);
 		sync();
-		int amount = fdst.fill(drain, IFluidHandler.FluidAction.EXECUTE);
 		if (src instanceof CopperTankBlockEntity tank && dst instanceof KettleBlockEntity kettle) {
-			int consume = tank.consumeHeat(amount);
+			int consume = tank.consumeHeat((int) FluidUnits.toMb(amount));
 			if (consume > 0) {
 				kettle.heatUp(consume);
 			}
 		}
 		return true;
+	}
+
+	private static @Nullable ResourceAmount<FluidVariant> simulateExtract(Storage<FluidVariant> storage) {
+		try (Transaction t = Transaction.openOuter()) {
+			var ans = StorageUtil.extractAny(storage, FluidUnits.mb(50), t);
+			return ans == null || ans.amount() <= 0 ? null : ans;
+		}
 	}
 
 }

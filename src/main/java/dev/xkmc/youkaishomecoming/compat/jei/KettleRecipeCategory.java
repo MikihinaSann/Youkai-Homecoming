@@ -13,14 +13,12 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.fabric.constants.FabricTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-
-import java.util.List;
 
 public class KettleRecipeCategory extends BaseRecipeCategory<KettleRecipe, KettleRecipeCategory> {
 
@@ -64,7 +62,7 @@ public class KettleRecipeCategory extends BaseRecipeCategory<KettleRecipe, Kettl
 			if (YHFluidHandler.of(recipe.result) instanceof IYHFluidItem sake) {
 				builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addItemStack(sake.toStack(recipe.result));
 			} else {
-				builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addIngredients(NeoForgeTypes.FLUID_STACK, List.of(recipe.result));
+				builder.addSlot(RecipeIngredientRole.OUTPUT, x, y).addIngredient(FabricTypes.FLUID_STACK, YHJeiPlugin.fluid(recipe.result));
 			}
 
 		}

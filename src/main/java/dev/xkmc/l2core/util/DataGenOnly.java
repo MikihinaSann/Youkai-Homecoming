@@ -1,0 +1,12 @@
+// Vendored from L2 libraries (lcy0x1), ported to Fabric
+package dev.xkmc.l2core.util;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+@Retention(RetentionPolicy.SOURCE)
+@Target({ElementType.METHOD, ElementType.CONSTRUCTOR, ElementType.TYPE})
+public @interface DataGenOnly {
+}

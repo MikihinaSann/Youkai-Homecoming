@@ -38,7 +38,7 @@ public class TooltipUtil {
 	}
 
 	public static void getFoodEffects(ItemStack stack, List<Component> list) {
-		var food = stack.getFoodProperties(getPlayer());
+		var food = DynamicFoodItem.get(stack, getPlayer());
 		if (food == null) return;
 		getFoodEffects(food, list);
 	}

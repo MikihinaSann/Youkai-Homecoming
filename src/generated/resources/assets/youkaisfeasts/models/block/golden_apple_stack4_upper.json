@@ -19,7 +19,6 @@
     "layer",
     "top"
   ],
-  "loader": "neoforge:composite",
   "textures": {
     "particle": "youkaisfeasts:block/basket/basket_top"
   }

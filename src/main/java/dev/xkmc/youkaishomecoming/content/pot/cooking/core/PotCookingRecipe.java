@@ -38,7 +38,8 @@ public abstract class PotCookingRecipe<T extends PotCookingRecipe<T>> extends Ba
 	}
 
 	public boolean matchContainer(Item item) {
-		return result.hasCraftingRemainingItem() && result.getCraftingRemainingItem().is(item);
+		var remainder = result.getRecipeRemainder();
+		return !remainder.isEmpty() && remainder.is(item);
 	}
 
 	@Override

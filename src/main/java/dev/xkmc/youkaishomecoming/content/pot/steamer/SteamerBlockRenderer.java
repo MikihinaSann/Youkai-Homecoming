@@ -6,25 +6,20 @@ import dev.xkmc.youkaishomecoming.content.block.food.ISteamerContentBlock;
 import dev.xkmc.youkaishomecoming.content.item.food.FoodBlockItem;
 import dev.xkmc.youkaishomecoming.util.FluidRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 public class SteamerBlockRenderer implements BlockEntityRenderer<SteamerBlockEntity> {
-
-	private static final RandomSource RANDOM = RandomSource.create(42);
 
 	private final ItemRenderer itemRenderer;
 
@@ -53,12 +48,8 @@ public class SteamerBlockRenderer implements BlockEntityRenderer<SteamerBlockEnt
 			}
 			pose.translate(-.5f, 0, -.5f);
 			ModelBlockRenderer renderer = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
-			PoseStack.Pose mat = pose.last();
-			RANDOM.setSeed(42);
-			for (RenderType rt : model.getRenderTypes(state, RANDOM, ModelData.EMPTY)) {
-				renderer.renderModel(mat, buffer.getBuffer(ClientHooks.getEntityRenderType(rt, false)),
-						state, model, 1F, 1F, 1F, light, overlay, ModelData.EMPTY, rt);
-			}
+			renderer.renderModel(pose.last(), buffer.getBuffer(ItemBlockRenderTypes.getRenderType(state, false)),
+					state, model, 1F, 1F, 1F, light, overlay);
 			pose.popPose();
 			return;
 		}

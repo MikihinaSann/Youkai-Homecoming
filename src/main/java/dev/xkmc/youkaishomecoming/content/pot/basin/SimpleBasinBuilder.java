@@ -8,12 +8,16 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.fluids.FluidStack;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 public class SimpleBasinBuilder extends BaseRecipeBuilder<SimpleBasinBuilder, SimpleBasinRecipe, BasinRecipe<?>, BasinInput> {
 
-	public SimpleBasinBuilder(Fluid output, int amount) {
-		this(new FluidStack(output, amount));
+	/**
+	 * @param amountMb output amount in millibuckets
+	 */
+	public SimpleBasinBuilder(Fluid output, int amountMb) {
+		this(new FluidStack(output, FluidUnits.mb(amountMb)));
 	}
 
 	public SimpleBasinBuilder(FluidStack output) {

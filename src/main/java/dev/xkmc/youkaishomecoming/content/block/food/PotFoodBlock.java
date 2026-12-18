@@ -72,9 +72,9 @@ public class PotFoodBlock extends BowlBlock implements IHintableBlock {
 
 	@Override
 	public List<Ingredient> getHints(Level level, BlockPos pos) {
-		var item = food.asItem().getDefaultInstance();
-		if (item.hasCraftingRemainingItem()) {
-			return List.of(Ingredient.of(item.getCraftingRemainingItem().getItem()));
+		var remain = remainder(food.asItem());
+		if (!remain.isEmpty()) {
+			return List.of(Ingredient.of(remain.getItem()));
 		}
 		return List.of();
 	}
@@ -83,8 +83,8 @@ public class PotFoodBlock extends BowlBlock implements IHintableBlock {
 	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		var item = food.asItem().getDefaultInstance();
 		if (food.asItem() != asItem()) {
-			if (item.hasCraftingRemainingItem()) {
-				if (stack.is(item.getCraftingRemainingItem().getItem())) {
+			if (food.asItem().hasCraftingRemainingItem()) {
+				if (stack.is(food.asItem().getCraftingRemainingItem())) {
 					if (!level.isClientSide()) {
 						if (!player.isCreative())
 							stack.shrink(1);

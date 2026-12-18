@@ -2,44 +2,45 @@ package dev.xkmc.youkaishomecoming.content.item.fluid;
 
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
-import net.neoforged.neoforge.fluids.FluidStack;
 
-import java.util.stream.Stream;
+import java.util.List;
 
-public record SlipBottleIngredient(Fluid fluid) implements ICustomIngredient {
+public record SlipBottleIngredient(Fluid fluid) implements CustomIngredient {
 
 	public static Ingredient of(Fluid fluid) {
 		return (new SlipBottleIngredient(fluid)).toVanilla();
 	}
 
 	@Override
-	public Stream<ItemStack> getItems() {
+	public List<ItemStack> getMatchingStacks() {
 		if (fluid instanceof YHFluid type) {
 			var item = type.type.asStack(1);
 			if (type.type.bottleSet() != null) {
 				var filled = new SlipFluidWrapper(YHItems.SAKE_BOTTLE.asStack());
-				filled.setFluid(new FluidStack(fluid, 1000));
+				filled.setFluid(new FluidStack(fluid, FluidUnits.BUCKET));
 				var flask = filled.getContainer();
 				if (type.type.bottleSet() instanceof BottledDrinkSet set) {
-					return Stream.of(set.bottle.asStack(), flask, item);
-				} else return Stream.of(flask, item);
-			} else return Stream.of(item);
+					return List.of(set.bottle.asStack(), flask, item);
+				} else return List.of(flask, item);
+			} else return List.of(item);
 		}
-		return Stream.of();
+		return List.of();
 	}
 
 	@Override
-	public boolean isSimple() {
-		return false;
+	public boolean requiresTesting() {
+		return true;
 	}
 
 	@Override
-	public IngredientType<?> getType() {
+	public CustomIngredientSerializer<?> getSerializer() {
 		return YoukaisHomecoming.ING_BOTTLE.get();
 	}
 

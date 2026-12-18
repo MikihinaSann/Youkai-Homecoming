@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -70,25 +71,29 @@ public class YHCandleCakeBlock extends AbstractCandleBlock {
 		return SHAPE;
 	}
 
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
-		ItemStack itemstack = player.getItemInHand(hand);
-		if (!itemstack.is(Items.FLINT_AND_STEEL) && !itemstack.is(Items.FIRE_CHARGE)) {
-			if (candleHit(result) && player.getItemInHand(hand).isEmpty() && state.getValue(LIT)) {
-				extinguish(player, state, level, pos);
-				return InteractionResult.sidedSuccess(level.isClientSide);
-			}
-			InteractionResult interactionresult = baseCake.get().eatSlice(level, pos, baseCake.get().defaultBlockState(), player);
-			if (interactionresult.consumesAction()) {
-				dropResources(state, level, pos);
-			}
-
-			return interactionresult;
+	@Override
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
+		if (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE)) {
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		}
-
-		return InteractionResult.PASS;
+		if (candleHit(result) && stack.isEmpty() && state.getValue(LIT)) {
+			extinguish(player, state, level, pos);
+			return ItemInteractionResult.sidedSuccess(level.isClientSide);
+		}
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 
-	public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult result) {
+		InteractionResult interactionresult = baseCake.get().eatSlice(level, pos, baseCake.get().defaultBlockState(), player);
+		if (interactionresult.consumesAction()) {
+			dropResources(state, level, pos);
+		}
+		return interactionresult;
+	}
+
+	@Override
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
 		return new ItemStack(this.baseCake.get());
 	}
 

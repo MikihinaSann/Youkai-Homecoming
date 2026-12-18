@@ -1,7 +1,6 @@
 package dev.xkmc.youkaishomecoming.content.pot.table.food;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
-import dev.xkmc.youkaishomecoming.compat.diet.DietTagGen;
 import dev.xkmc.youkaishomecoming.init.food.EffectEntry;
 import dev.xkmc.youkaishomecoming.init.food.FoodType;
 import net.minecraft.tags.TagKey;
@@ -19,26 +18,22 @@ public enum YHSushi implements ItemLike {
 	TOBIKO_GUNKAN(FoodType.FAST, 8, 0.8f, List.of(
 			new EffectEntry(MobEffects.CONDUIT_POWER, 400, 0, 0.3f),
 			new EffectEntry(ModEffects.NOURISHMENT, 2400, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag),
-	SEAGRASS_GUNKAN(FoodType.FAST, 6, 0.6f, List.of(),
-			DietTagGen.GRAINS.tag, DietTagGen.VEGETABLES.tag),
-	NATTOU_GUNKAN(FoodType.FAST, 7, 0.6f, List.of(),
-			DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag),
+	)),
+	SEAGRASS_GUNKAN(FoodType.FAST, 6, 0.6f, List.of()),
+	NATTOU_GUNKAN(FoodType.FAST, 7, 0.6f, List.of()),
 	//shirako
-	EGG_NIGIRI(FoodType.FAST, 7, 0.6f, List.of(),
-			DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag),
+	EGG_NIGIRI(FoodType.FAST, 7, 0.6f, List.of()),
 	LORELEI_NIGIRI(FoodType.FAST, 7, 0.8f, List.of(
 			new EffectEntry(MobEffects.NIGHT_VISION, 1800, 0, 1),
-			new EffectEntry(ModEffects.NOURISHMENT, 1800, 0, 1)),
-			DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag),
+			new EffectEntry(ModEffects.NOURISHMENT, 1800, 0, 1))),
 	TUNA_NIGIRI(FoodType.FAST, 7, 0.8f, List.of(
 			new EffectEntry(MobEffects.DOLPHINS_GRACE, 400, 0, 0.3f),
 			new EffectEntry(ModEffects.NOURISHMENT, 1200, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag),
+	)),
 	OTORO_NIGIRI(FoodType.FAST, 10, 1f, List.of(
 			new EffectEntry(MobEffects.DOLPHINS_GRACE, 600, 0, 0.5f),
 			new EffectEntry(ModEffects.NOURISHMENT, 2400, 0, 1)
-	), DietTagGen.GRAINS.tag, DietTagGen.PROTEINS.tag),
+	)),
 	;
 
 	public final ItemEntry<Item> item;

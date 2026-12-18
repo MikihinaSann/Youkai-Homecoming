@@ -1,7 +1,11 @@
 .idea/
-.gradle
+.gradle/
 run/
 build/
+out/
 .DS_Store
 secrets.properties
 temp
+.serena/
+*.iml
+hs_err_*.log

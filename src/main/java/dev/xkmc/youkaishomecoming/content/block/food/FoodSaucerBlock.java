@@ -4,6 +4,7 @@ import dev.xkmc.youkaishomecoming.init.food.YHDish;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -36,7 +37,7 @@ public class FoodSaucerBlock extends BaseSaucerBlock implements ISteamerContentB
 
 	@Override
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (asItem().getDefaultInstance().getFoodProperties(player) != null && player.canEat(false)) {
+		if (asItem().getDefaultInstance().get(DataComponents.FOOD) != null && player.canEat(false)) {
 			if (!level.isClientSide()) {
 				player.eat(level, asItem().getDefaultInstance());
 				level.setBlockAndUpdate(pos, YHItems.SAUCER.getDefaultState()

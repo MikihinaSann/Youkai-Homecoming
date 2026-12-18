@@ -3,23 +3,18 @@ package dev.xkmc.youkaishomecoming.init.data;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
-import net.minecraft.core.HolderLookup;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
-import java.util.concurrent.CompletableFuture;
+public final class YHBiomeTagsProvider {
 
-public final class YHBiomeTagsProvider   {
-
-	public static final ProviderType<RegistrateTagsProvider.Impl<Biome>> TYPE = ProviderType.registerDynamicTag("tags/biome", "biomes", Registries.BIOME);
+	public static final ProviderType<RegistrateTagsProvider.Impl<Biome>> TYPE = ProviderType.registerTag("tags/biome", Registries.BIOME,
+			c -> new RegistrateTagsProvider.Impl<>(c.parent(), c.type(), "biomes", c.output(), Registries.BIOME, c.provider()));
 
 	public static final TagKey<Biome> CRAB_FISHING = asTag("crab_fishing");
 	public static final TagKey<Biome> CHERRY_BIOMES = asTag("cherry_biomes");
@@ -43,23 +38,24 @@ public final class YHBiomeTagsProvider   {
 	public static void genTag(RegistrateTagsProvider<Biome> pvd) {
 		pvd.addTag(CHERRY_BIOMES).add(YHBiomes.SAKURA_FOREST, YHBiomes.SAKURA_TAIGA, YHBiomes.SAKURA_BIRCH_FOREST);
 		pvd.addTag(YH_BIOMES).add(YHBiomes.SAKURA_FOREST, YHBiomes.SAKURA_TAIGA, YHBiomes.SAKURA_BIRCH_FOREST, YHBiomes.ANIMAL_PATH);
-		pvd.addTag(Tags.Biomes.IS_MAGICAL);
-		pvd.addTag(LAMPREY).add(Biomes.RIVER, Biomes.FROZEN_RIVER).addTag(BiomeTags.IS_OCEAN);
-		pvd.addTag(TUNA).addTag(BiomeTags.IS_DEEP_OCEAN);
+		pvd.addTag(ConventionalBiomeTags.IS_MAGICAL);
+		pvd.addTag(LAMPREY).add(Biomes.RIVER, Biomes.FROZEN_RIVER).addOptionalTag(BiomeTags.IS_OCEAN);
+		pvd.addTag(TUNA).addOptionalTag(BiomeTags.IS_DEEP_OCEAN);
 		pvd.addTag(DEER).addTag(YH_BIOMES);
 		pvd.addTag(BOAR).addTag(YH_BIOMES);
-		pvd.addTag(CRAB).addTags(BiomeTags.IS_RIVER, BiomeTags.IS_BEACH, Tags.Biomes.IS_SWAMP);
-		pvd.addTag(CRAB_MUD).addTags(BiomeTags.IS_RIVER, Tags.Biomes.IS_SWAMP);
-		pvd.addTag(CRAB_FISHING).addTags(BiomeTags.IS_OCEAN, CRAB);
-		pvd.addTag(SOYBEAN).add(Biomes.DARK_FOREST).addTags(BiomeTags.IS_JUNGLE, Tags.Biomes.IS_SWAMP, YH_BIOMES);
+		pvd.addTag(CRAB).addOptionalTag(BiomeTags.IS_RIVER).addOptionalTag(BiomeTags.IS_BEACH).addOptionalTag(ConventionalBiomeTags.IS_SWAMP);
+		pvd.addTag(CRAB_MUD).addOptionalTag(BiomeTags.IS_RIVER).addOptionalTag(ConventionalBiomeTags.IS_SWAMP);
+		pvd.addTag(CRAB_FISHING).addOptionalTag(BiomeTags.IS_OCEAN).addTag(CRAB);
+		pvd.addTag(SOYBEAN).add(Biomes.DARK_FOREST).addOptionalTag(BiomeTags.IS_JUNGLE).addOptionalTag(ConventionalBiomeTags.IS_SWAMP).addTag(YH_BIOMES);
 		pvd.addTag(REDBEAN).add(Biomes.SUNFLOWER_PLAINS, Biomes.BAMBOO_JUNGLE, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.BIRCH_FOREST,
 				YHBiomes.SAKURA_BIRCH_FOREST, YHBiomes.ANIMAL_PATH);
-		pvd.addTag(TEA).add(Biomes.FLOWER_FOREST, Biomes.MEADOW, Biomes.CHERRY_GROVE, Biomes.GROVE).addTag(BiomeTags.IS_MOUNTAIN);
-		pvd.addTag(UDUMBARA).addTag(Tags.Biomes.IS_SWAMP);
-		pvd.addTag(CUCUMBER).addTag(Tags.Biomes.IS_CONIFEROUS_TREE).add(YHBiomes.SAKURA_TAIGA);
-		pvd.addTag(GRAPE).addTags(BiomeTags.IS_FOREST, Tags.Biomes.IS_CONIFEROUS_TREE, BiomeTags.IS_TAIGA, YH_BIOMES);
-		pvd.addTag(NO_GRAPE).addTags(BiomeTags.IS_JUNGLE, Tags.Biomes.IS_SWAMP, Tags.Biomes.IS_MAGICAL);
-		pvd.addTag(BLACK_GRAPE).addTags(Tags.Biomes.IS_CONIFEROUS_TREE, BiomeTags.IS_TAIGA).add(YHBiomes.SAKURA_TAIGA);
+		pvd.addTag(TEA).add(Biomes.FLOWER_FOREST, Biomes.MEADOW, Biomes.CHERRY_GROVE, Biomes.GROVE).addOptionalTag(BiomeTags.IS_MOUNTAIN);
+		pvd.addTag(UDUMBARA).addOptionalTag(ConventionalBiomeTags.IS_SWAMP);
+		pvd.addTag(CUCUMBER).addOptionalTag(ConventionalBiomeTags.IS_CONIFEROUS_TREE).add(YHBiomes.SAKURA_TAIGA);
+		pvd.addTag(GRAPE).addOptionalTag(BiomeTags.IS_FOREST).addOptionalTag(ConventionalBiomeTags.IS_CONIFEROUS_TREE)
+				.addOptionalTag(BiomeTags.IS_TAIGA).addTag(YH_BIOMES);
+		pvd.addTag(NO_GRAPE).addOptionalTag(BiomeTags.IS_JUNGLE).addOptionalTag(ConventionalBiomeTags.IS_SWAMP).addOptionalTag(ConventionalBiomeTags.IS_MAGICAL);
+		pvd.addTag(BLACK_GRAPE).addOptionalTag(ConventionalBiomeTags.IS_CONIFEROUS_TREE).addOptionalTag(BiomeTags.IS_TAIGA).add(YHBiomes.SAKURA_TAIGA);
 		pvd.addTag(WHITE_GRAPE).add(Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.BIRCH_FOREST, Biomes.FLOWER_FOREST, YHBiomes.SAKURA_BIRCH_FOREST);
 
 		pvd.addTag(BiomeTags.IS_FOREST).addTag(CHERRY_BIOMES);

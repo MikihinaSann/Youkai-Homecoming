@@ -1,13 +1,18 @@
 package dev.xkmc.youkaishomecoming.content.item.fluid;
 
-import com.simibubi.create.Create;
 import dev.xkmc.l2core.serial.config.BaseConfig;
 import dev.xkmc.l2core.serial.config.CollectType;
 import dev.xkmc.l2core.serial.config.ConfigCollect;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import dev.xkmc.youkaishomecoming.compat.create.CreateFluidHandler;
+import dev.xkmc.youkaishomecoming.content.item.food.DynamicFoodItem;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,9 +21,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.item.MilkBottleItem;
 import vectorwing.farmersdelight.common.registry.ModItems;
@@ -28,6 +30,17 @@ import java.util.List;
 import java.util.Map;
 
 public class YHFluidHandler {
+
+	/**
+	 * Exposes the drink items, their empty containers and the flasks to the Fabric Transfer API.
+	 * Must be called once every item has been registered.
+	 */
+	public static void registerStorages() {
+		FluidStorage.combinedItemApiProvider(Items.GLASS_BOTTLE).register(SakeFluidWrapper::storage);
+		FluidStorage.combinedItemApiProvider(Items.BOWL).register(SakeFluidWrapper::storage);
+		FluidStorage.ITEM.registerForItems((stack, ctx) -> SakeFluidWrapper.storage(ctx), SakeFluidWrapper.LIST.toArray(Item[]::new));
+		FluidStorage.ITEM.registerForItems((stack, ctx) -> SlipFluidWrapper.storage(ctx), SlipFluidWrapper.LIST.toArray(Item[]::new));
+	}
 
 	@Nullable
 	public static Object of(FluidStack stack) {
@@ -40,7 +53,7 @@ public class YHFluidHandler {
 		if (fluid.is(Tags.Fluids.MILK)) {
 			return new Milk(ModItems.MILK_BOTTLE.get().getDefaultInstance(), -1);
 		}
-		if (ModList.get().isLoaded(Create.ID)) {
+		if (FabricLoader.getInstance().isModLoaded("create")) {
 			return CreateFluidHandler.of(stack);
 		}
 		return null;
@@ -93,8 +106,8 @@ public class YHFluidHandler {
 		}
 
 		@Override
-		public int amount() {
-			return 1000;
+		public long amount() {
+			return FluidUnits.BUCKET;
 		}
 
 		@Override
@@ -149,8 +162,11 @@ public class YHFluidHandler {
 			}
 		}
 
+		/**
+		 * @param amount fluid amount of one item, in droplets
+		 */
 		public record FluidItem(
-				Item item, int amount, int color
+				Item item, long amount, int color
 		) implements IYHFluidItem, IFluidPostEffect {
 
 			@Override
@@ -160,7 +176,7 @@ public class YHFluidHandler {
 
 			@Override
 			public Item getContainer() {
-				return item.getCraftingRemainingItem(item.getDefaultInstance()).getItem();
+				return item.getRecipeRemainder(item.getDefaultInstance()).getItem();
 			}
 
 			@Override
@@ -175,12 +191,12 @@ public class YHFluidHandler {
 
 			@Override
 			public @Nullable FoodProperties buildFoodProperties() {
-				return item.getFoodProperties(item.getDefaultInstance(), null);
+				return DynamicFoodItem.get(item.getDefaultInstance(), null);
 			}
 
 			@Override
 			public int count() {
-				return 1000 / amount;
+				return (int) (FluidUnits.BUCKET / amount);
 			}
 
 		}

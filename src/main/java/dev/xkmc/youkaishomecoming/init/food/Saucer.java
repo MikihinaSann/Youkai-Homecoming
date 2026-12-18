@@ -2,8 +2,8 @@ package dev.xkmc.youkaishomecoming.init.food;
 
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import net.minecraft.util.StringRepresentable;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.models.generators.BlockModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 
 import java.util.Locale;
 

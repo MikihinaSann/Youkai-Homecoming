@@ -1,60 +1,66 @@
 package dev.xkmc.youkaishomecoming.content.pot.rack;
 
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import org.jetbrains.annotations.NotNull;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 
-public record DryingRackWrapper(DryingRackBlockEntity be) implements IItemHandlerModifiable {
+import java.util.Collections;
+import java.util.Iterator;
 
-	@Override
-	public void setStackInSlot(int slot, @NotNull ItemStack stack) {
-		be.getInventory().setStackInSlot(slot, stack);
+/**
+ * Insertion-only storage of the drying rack: accepts one drying-recipe ingredient at a time into a free slot.
+ */
+public class DryingRackWrapper extends SnapshotParticipant<DryingRackBlockEntity.Snapshot> implements Storage<ItemVariant> {
+
+	private final DryingRackBlockEntity be;
+
+	public DryingRackWrapper(DryingRackBlockEntity be) {
+		this.be = be;
 	}
 
 	@Override
-	public int getSlots() {
-		return be.getInventory().getSlots();
-	}
-
-	@Override
-	public @NotNull ItemStack getStackInSlot(int slot) {
-		return be.getInventory().getStackInSlot(slot);
-	}
-
-	@Override
-	public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-		var r = be.getCookableRecipe(stack);
-		if (r.isPresent()) {
-			ItemStack ans = stack.copy();
-			int empty = 0;
-			for (int i = 0; i < be.getInventory().getSlots(); i++) {
-				if (be.getInventory().getStackInSlot(i).isEmpty()) {
-					empty++;
-				}
-			}
-			if (empty == 0) return stack;
-			if (simulate) {
-				ans.split(1);
-			} else {
-				be.placeFood(ans, r.get().value().getCookingTime());
-			}
-			return ans;
-		}
-		return stack;
-	}
-
-	@Override
-	public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
-		return ItemStack.EMPTY;
-	}
-
-	@Override
-	public int getSlotLimit(int slot) {
+	public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+		StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+		if (be.getLevel() == null || maxAmount < 1) return 0;
+		var stack = resource.toStack(1);
+		var recipe = be.getCookableRecipe(stack);
+		if (recipe.isEmpty()) return 0;
+		updateSnapshots(transaction);
+		if (!be.putFood(stack, recipe.get().value().getCookingTime())) return 0;
 		return 1;
 	}
 
 	@Override
-	public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-		return be.getCookableRecipe(stack).isPresent();
+	public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+		return 0;
 	}
+
+	@Override
+	public boolean supportsExtraction() {
+		return false;
+	}
+
+	@Override
+	public Iterator<StorageView<ItemVariant>> iterator() {
+		return Collections.emptyIterator();
+	}
+
+	@Override
+	protected DryingRackBlockEntity.Snapshot createSnapshot() {
+		return be.snapshot();
+	}
+
+	@Override
+	protected void readSnapshot(DryingRackBlockEntity.Snapshot snapshot) {
+		be.restore(snapshot);
+	}
+
+	@Override
+	protected void onFinalCommit() {
+		be.onInventoryChanged();
+	}
+
 }

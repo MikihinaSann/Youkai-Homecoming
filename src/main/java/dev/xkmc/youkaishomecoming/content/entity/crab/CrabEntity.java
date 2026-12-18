@@ -41,8 +41,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.attributes.PortingLibAttributes;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import org.jetbrains.annotations.Nullable;
 
 public class CrabEntity extends WaterAnimal implements Bucketable, StateMachineMob {
@@ -51,7 +51,7 @@ public class CrabEntity extends WaterAnimal implements Bucketable, StateMachineM
 		return Mob.createMobAttributes()
 				.add(Attributes.MAX_HEALTH, 6)
 				.add(Attributes.MOVEMENT_SPEED, 0.25)
-				.add(NeoForgeMod.SWIM_SPEED, 4);
+				.add(PortingLibAttributes.SWIM_SPEED, 4);
 	}
 
 	private static <T> EntityDataAccessor<T> defineId(EntityDataSerializer<T> ser) {

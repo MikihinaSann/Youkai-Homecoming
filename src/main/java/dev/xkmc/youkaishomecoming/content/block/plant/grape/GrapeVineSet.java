@@ -15,6 +15,7 @@ import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.TagRef;
 import dev.xkmc.youkaishomecoming.init.food.YHCrops;
 import dev.xkmc.youkaishomecoming.util.VoxelBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,11 +41,10 @@ import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
-import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import io.github.fabricators_of_create.porting_lib.models.generators.BlockModelBuilder;
+import io.github.fabricators_of_create.porting_lib.models.generators.ConfiguredModel;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.tag.ModTags;
 
@@ -318,7 +318,7 @@ public class GrapeVineSet {
 										.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(block.getAgeProperty(), block.getMaxAge())))
 								.add(LootItem.lootTableItem(crop.getFruits())
 										.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-												pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3)))
+												pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3)))
 								.when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
 										.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoubleRopeCropBlock.ROOT, true)))
 						)));
@@ -338,7 +338,7 @@ public class GrapeVineSet {
 								.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(block.getAgeProperty(), block.getMaxAge())))
 						.add(LootItem.lootTableItem(crop.getFruits())
 								.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-										pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3)))
+										pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3)))
 				)));
 	}
 
@@ -349,7 +349,7 @@ public class GrapeVineSet {
 								.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(block.getAgeProperty(), block.getMaxAge())))
 						.add(LootItem.lootTableItem(crop.getFruits())
 								.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-										pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3)))
+										pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3)))
 				)));
 	}
 
@@ -481,7 +481,7 @@ public class GrapeVineSet {
 		return builder
 				.item().tag(TagRef.WILD_CROPS_ITEM).model((ctx, pvd) ->
 						pvd.generated(ctx, pvd.modLoc("block/plants/" + crop.getTypeName() + "/" + ctx.getName())))
-				.dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.65f)).build()
+				.onRegister(i -> CompostingChanceRegistry.INSTANCE.add(i, 0.65f)).build()
 				.tag(TagRef.WILD_CROPS)
 				.loot((ctx, pvd) -> PlantJsonGen.wildDropFruit(ctx, pvd, crop)).register();
 	}

@@ -40,7 +40,7 @@ public record PotClick(
 						player.setItemInHand(hand, SlipBottleItem.drain(toConsume));
 						player.getInventory().placeItemBackInInventory(stack);
 					} else {
-						ItemStack cont = stack.getCraftingRemainingItem();
+						ItemStack cont = stack.getRecipeRemainder();
 						stack.shrink(1);
 						if (!cont.isEmpty()) {
 							player.getInventory().placeItemBackInInventory(cont.copyWithCount(1));

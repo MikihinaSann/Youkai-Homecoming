@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"priority": 1000,
+	"package": "dev.xkmc.l2damagetracker.mixin",
+	"refmap": "youkaisfeasts-refmap.json",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"LivingEntityMixin",
+		"PlayerMixin"
+	],
+	"client": [
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"minVersion": "0.8"
+}

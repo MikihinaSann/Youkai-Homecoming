@@ -1,42 +1,36 @@
 package dev.xkmc.youkaishomecoming.events;
 
 import dev.xkmc.l2core.base.effects.EffectBuilder;
-import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.data.YHModConfig;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
+import io.github.fabricators_of_create.porting_lib.entity.events.living.MobEffectEvent;
+import io.github.fabricators_of_create.porting_lib.entity.events.tick.EntityTickEvent;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-@EventBusSubscriber(modid = YoukaisHomecoming.MODID)
 public class EffectEventHandlers {
 
-	@SubscribeEvent
-	public static void onSleep(CanPlayerSleepEvent event) {
-		if (event.getEntity().hasEffect(YHEffects.SOBER)) {
-			event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
-		}
+	public static void init() {
+		EntitySleepEvents.ALLOW_SLEEPING.register((player, pos) ->
+				player.hasEffect(YHEffects.SOBER) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
+		EntityTickEvent.Pre.EVENT.register(EffectEventHandlers::onTick);
+		MobEffectEvent.Applicable.EVENT.register(EffectEventHandlers::onEffectTest);
 	}
 
-	@SubscribeEvent(priority = EventPriority.HIGH)
-	public static void onHeal(LivingHealEvent event) {
-		float amount = event.getAmount();
-		if (event.getEntity().hasEffect(YHEffects.BREATHING)) {
+	/**
+	 * Called from {@link dev.xkmc.youkaishomecoming.mixin.effect.LivingEntityMixin} on {@link LivingEntity#heal}
+	 */
+	public static float onHeal(LivingEntity entity, float amount) {
+		if (entity.hasEffect(YHEffects.BREATHING)) {
 			amount *= YHModConfig.COMMON.breathingHealingFactor.get();
 		}
-		event.setAmount(amount);
+		return amount;
 	}
 
-	@SubscribeEvent
-	public static void onTick(EntityTickEvent.Pre event) {
+	private static void onTick(EntityTickEvent.Pre event) {
 		if (!(event.getEntity() instanceof LivingEntity e)) return;
 		if (e.hasEffect(YHEffects.THICK) && e.hasEffect(MobEffects.WITHER)) {
 			e.removeEffect(MobEffects.WITHER);
@@ -49,8 +43,7 @@ public class EffectEventHandlers {
 		}
 	}
 
-	@SubscribeEvent
-	public static void onEffectTest(MobEffectEvent.Applicable event) {
+	private static void onEffectTest(MobEffectEvent.Applicable event) {
 		if (event.getEffectInstance().getEffect().value() == MobEffects.WITHER.value()) {
 			if (event.getEntity().hasEffect(YHEffects.SMOOTHING)) {
 				event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);

@@ -1,9 +1,12 @@
 package dev.xkmc.youkaishomecoming.content.item.fluid;
 
 import dev.xkmc.l2core.base.effects.EffectBuilder;
+import dev.xkmc.youkaishomecoming.content.item.food.DynamicFoodItem;
 import dev.xkmc.youkaishomecoming.content.item.food.YHDrinkItem;
 import dev.xkmc.youkaishomecoming.init.data.YHLangData;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -15,9 +18,6 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,23 +26,28 @@ public class SlipBottleItem extends YHDrinkItem {
 
 	public static final FoodProperties NONE = new FoodProperties.Builder().build();
 
+	/**
+	 * fluid amount of one sip, in droplets
+	 */
+	public static final long SIP = FluidUnits.mb(50);
+
 	public static boolean isSlipContainer(ItemStack stack) {
-		var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		return handler instanceof SlipFluidWrapper;
+		return SlipFluidWrapper.isSlip(stack.getItem());
 	}
 
 	public static ItemStack drain(ItemStack stack) {
-		var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		if (!(handler instanceof SlipFluidWrapper slip)) return stack;
-		slip.drain(50, IFluidHandler.FluidAction.EXECUTE);
+		var slip = SlipFluidWrapper.of(stack);
+		if (slip == null) return stack;
+		slip.drain(SIP, true);
 		return slip.getContainer();
 	}
 
 	public static ItemStack getContentStack(ItemStack stack) {
-		var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		if (!(handler instanceof SlipFluidWrapper slip)) return ItemStack.EMPTY;
-		if (YHFluidHandler.of(slip.getFluid()) instanceof IYHFluidItem fluid) {
-			return fluid.asStack(slip.getFluid().getAmount() / 50);
+		var slip = SlipFluidWrapper.of(stack);
+		if (slip == null) return ItemStack.EMPTY;
+		var fluid = slip.getFluid();
+		if (YHFluidHandler.of(fluid) instanceof IYHFluidItem item) {
+			return item.asStack((int) (fluid.getAmount() / SIP));
 		}
 		return ItemStack.EMPTY;
 	}
@@ -70,15 +75,13 @@ public class SlipBottleItem extends YHDrinkItem {
 
 	@Override
 	public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-		var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		if (handler == null) return NONE;
-		var fluid = handler.getFluidInTank(0);
+		var fluid = getFluid(stack);
 		if (fluid.isEmpty()) return NONE;
 		if (YHFluidHandler.of(fluid) instanceof IYHFluidItem sake) {
 			FoodProperties food;
 			if (sake instanceof IFluidPostEffect eff) {
 				food = eff.buildFoodProperties();
-			} else food = sake.toStack(fluid).getFoodProperties(entity);
+			} else food = DynamicFoodItem.get(sake.toStack(fluid), entity);
 			if (food == null) return NONE;
 			var builder = new FoodProperties.Builder();
 			if (food.canAlwaysEat()) builder.alwaysEdible();
@@ -98,7 +101,7 @@ public class SlipBottleItem extends YHDrinkItem {
 				} else if (!inst) {
 					ans.setDuration(ins.getDuration() / 5);
 				}
-				builder.effect(() -> ans.ins, (inst ? 0.2f : 1) * e.probability());
+				builder.effect(ans.ins, (inst ? 0.2f : 1) * e.probability());
 			}
 			return builder.build();
 		}
@@ -107,13 +110,13 @@ public class SlipBottleItem extends YHDrinkItem {
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
-		var handler = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		if (!(handler instanceof SlipFluidWrapper slip)) return stack;
+		var slip = SlipFluidWrapper.of(stack);
+		if (slip == null) return stack;
 		var fluid = slip.getFluid();
 		super.finishUsingItem(stack, level, user);
 		slip.getContainer().setCount(1);
 		slip.setFluid(fluid);
-		slip.drain(50, IFluidHandler.FluidAction.EXECUTE);
+		slip.drain(SIP, true);
 		if (YHFluidHandler.of(fluid) instanceof IFluidPostEffect eff) {
 			eff.onConsumeSlip(user);
 		}
@@ -126,8 +129,8 @@ public class SlipBottleItem extends YHDrinkItem {
 	}
 
 	public static FluidStack getFluid(ItemStack stack) {
-		var cap = stack.getCapability(Capabilities.FluidHandler.ITEM);
-		return cap == null ? FluidStack.EMPTY : cap.getFluidInTank(0);
+		var slip = SlipFluidWrapper.of(stack);
+		return slip == null ? FluidStack.EMPTY : slip.getFluid();
 	}
 
 	@Override
@@ -135,9 +138,9 @@ public class SlipBottleItem extends YHDrinkItem {
 		var fluid = getFluid(stack);
 		if (!fluid.isEmpty()) {
 			list.add(YHLangData.FLASK_CONTENT.get(fluid.getHoverName().copy().withStyle(ChatFormatting.WHITE)));
-			int amount = fluid.getAmount();
-			if (amount % 50 == 0 && amount > 0 && amount < 1000)
-				list.add(YHLangData.FLASK_USE.get(amount / 50, 20));
+			long amount = fluid.getAmount();
+			if (amount % SIP == 0 && amount > 0 && amount < FluidUnits.BUCKET)
+				list.add(YHLangData.FLASK_USE.get(amount / SIP, FluidUnits.BUCKET / SIP));
 			if (getFoodProperties(stack, null) != NONE) {
 				list.add(YHLangData.FLASK_INFO_DRINK.get());
 			} else {
@@ -174,9 +177,10 @@ public class SlipBottleItem extends YHDrinkItem {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		return 13 * getFluid(stack).getAmount() / 1000;
+		return (int) (13 * getFluid(stack).getAmount() / FluidUnits.BUCKET);
 	}
 
+	@Override
 	public int getBarColor(ItemStack stack) {
 		return -1;
 	}

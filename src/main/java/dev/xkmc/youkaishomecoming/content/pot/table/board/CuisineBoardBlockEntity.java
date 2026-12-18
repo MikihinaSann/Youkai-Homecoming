@@ -2,7 +2,6 @@ package dev.xkmc.youkaishomecoming.content.pot.table.board;
 
 import com.mojang.datafixers.util.Pair;
 import dev.xkmc.l2core.base.tile.BaseBlockEntity;
-import dev.xkmc.l2core.init.reg.ench.EnchHelper;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.l2serial.serialization.marker.SerialField;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SlipBottleItem;
@@ -11,6 +10,8 @@ import dev.xkmc.youkaishomecoming.content.pot.table.item.TableItem;
 import dev.xkmc.youkaishomecoming.content.pot.table.item.TableItemManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
@@ -20,8 +21,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import vectorwing.farmersdelight.refabricated.inventory.InvWrapper;
+import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipeInput;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 import vectorwing.farmersdelight.common.utility.ItemUtils;
@@ -50,7 +51,8 @@ public class CuisineBoardBlockEntity extends BaseBlockEntity implements IHintabl
 			if (opt.isPresent()) {
 				if (!level.isClientSide()) {
 					var recipe = opt.get().value();
-					int fortune = EnchHelper.getLv(stack, Enchantments.FORTUNE);
+					int fortune = EnchantmentHelper.getItemEnchantmentLevel(
+							level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), stack);
 					var inv = new RecipeWrapper(new InvWrapper(new SimpleContainer(current.get())));
 					for (ItemStack drop : recipe.rollResults(level.random, fortune, inv)) {
 						ItemUtils.spawnItemEntity(level, drop.copy(),

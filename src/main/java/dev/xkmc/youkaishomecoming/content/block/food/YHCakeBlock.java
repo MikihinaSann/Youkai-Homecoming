@@ -10,6 +10,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,8 +36,8 @@ public class YHCakeBlock extends CakeBlock {
 		this.food = food;
 	}
 
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
-		ItemStack stack = player.getItemInHand(handIn);
+	@Override
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		Item item = stack.getItem();
 		if (stack.is(ItemTags.CANDLES) && state.getValue(BITES) == 0) {
 			Block block = Block.byItem(item);
@@ -48,7 +49,7 @@ public class YHCakeBlock extends CakeBlock {
 				level.setBlockAndUpdate(pos, YHCandleCakeBlock.byCandle(block, this));
 				level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 				player.awardStat(Stats.ITEM_USED.get(item));
-				return InteractionResult.SUCCESS;
+				return ItemInteractionResult.SUCCESS;
 			}
 		}
 		if (stack.is(TagRef.TOOLS_KNIFE)) {
@@ -61,16 +62,19 @@ public class YHCakeBlock extends CakeBlock {
 						-0.05, 0.0, 0.0);
 				level.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
 			}
-			return InteractionResult.SUCCESS;
+			return ItemInteractionResult.SUCCESS;
 		}
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	}
 
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level.isClientSide) {
-			ItemStack itemstack = player.getItemInHand(handIn);
 			if (this.eatSlice(level, pos, state, player).consumesAction()) {
 				return InteractionResult.SUCCESS;
 			}
 
-			if (itemstack.isEmpty()) {
+			if (player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
 				return InteractionResult.CONSUME;
 			}
 		}

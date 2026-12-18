@@ -2,39 +2,41 @@ package dev.xkmc.youkaishomecoming.events;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.registrate.YHEffects;
+import io.github.fabricators_of_create.porting_lib.client_events.event.client.MovementInputUpdateCallback;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.Input;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 
-@EventBusSubscriber(value = Dist.CLIENT, modid = YoukaisHomecoming.MODID)
+@Environment(EnvType.CLIENT)
 public class ClientEventHandlers {
 
 	private static float oTilt, tilt;
 
-	@SubscribeEvent
-	public static void onClientTick(ClientTickEvent.Pre event) {
+	public static void initClient() {
+		ClientTickEvents.START_CLIENT_TICK.register(client -> onClientTick());
+		MovementInputUpdateCallback.EVENT.register(ClientEventHandlers::onInput);
+	}
+
+	private static void onClientTick() {
 		oTilt = tilt;
 		float lv = drunkLevel();
 		tilt = Mth.lerp(0.03f, tilt, lv);
 	}
 
-	@SubscribeEvent
-	public static void onInput(MovementInputUpdateEvent event) {
+	private static void onInput(Player player, Input input) {
 		if (oTilt > 0.01) {
 			float t = oTilt;
-			float time = event.getEntity().tickCount;
+			float time = player.tickCount;
 			float movement = t * t * Mth.sin((float) (time / 60 * Math.PI * 2));
 			float opt = Minecraft.getInstance().options.fovEffectScale().get().floatValue();
-			float scale = Math.abs(event.getInput().forwardImpulse) + 0.3f;
-			float val = event.getInput().leftImpulse + (1.5f - opt) * movement * scale * 2;
-			event.getInput().leftImpulse = Mth.clamp(val, -1, 1);
+			float scale = Math.abs(input.forwardImpulse) + 0.3f;
+			float val = input.leftImpulse + (1.5f - opt) * movement * scale * 2;
+			input.leftImpulse = Mth.clamp(val, -1, 1);
 		}
 	}
 

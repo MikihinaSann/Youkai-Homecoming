@@ -13,96 +13,73 @@ import dev.xkmc.youkaishomecoming.content.entity.lampery.LampreyModel;
 import dev.xkmc.youkaishomecoming.content.entity.tuna.TunaModel;
 import dev.xkmc.youkaishomecoming.content.item.fluid.BottleTexture;
 import dev.xkmc.youkaishomecoming.content.item.fluid.SlipBottleItem;
-import dev.xkmc.youkaishomecoming.content.pot.overlay.HintOverlay;
-import dev.xkmc.youkaishomecoming.content.pot.overlay.TileClientTooltip;
 import dev.xkmc.youkaishomecoming.content.pot.overlay.TileInfoDisplay;
-import dev.xkmc.youkaishomecoming.content.pot.overlay.TileTooltip;
-import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
+import dev.xkmc.youkaishomecoming.events.ClientEventHandlers;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
-import net.minecraft.client.Minecraft;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-import java.util.List;
-import java.util.Map;
+/**
+ * Fabric client entrypoint. Every client concern has its own clearly marked method;
+ * add new client hooks as a new method and a call in {@link #onInitializeClient()}.
+ */
+@Environment(EnvType.CLIENT)
+public class YHClient implements ClientModInitializer {
 
-@EventBusSubscriber(value = Dist.CLIENT, modid = YoukaisHomecoming.MODID)
-public class YHClient {
+	@Override
+	public void onInitializeClient() {
+		registerItemProperties();
+		registerLayerDefinitions();
+		registerWingsLayer();
+		// client hooks exposed by other slices
+		TileInfoDisplay.initClient();
+		YHRecipeCategories.initClient();
+		ClientEventHandlers.initClient();
+	}
 
-	@SubscribeEvent
-	public static void clientSetup(FMLClientSetupEvent event) {
-		event.enqueueWork(() -> {
-			ItemProperties.register(YHItems.SAKE_BOTTLE.get(), YoukaisHomecoming.loc("slip"),
-					(stack, level, user, index) -> SlipBottleItem.texture(stack));
-			ItemProperties.register(YHItems.SAKE_BOTTLE.get(), YoukaisHomecoming.loc("bottle"),
-					(stack, level, user, index) -> BottleTexture.texture(stack));
+	/**
+	 * Item model predicates.
+	 */
+	private static void registerItemProperties() {
+		ItemProperties.register(YHItems.SAKE_BOTTLE.get(), YoukaisHomecoming.loc("slip"),
+				(stack, level, user, index) -> SlipBottleItem.texture(stack));
+		ItemProperties.register(YHItems.SAKE_BOTTLE.get(), YoukaisHomecoming.loc("bottle"),
+				(stack, level, user, index) -> BottleTexture.texture(stack));
+	}
+
+	/**
+	 * Entity model layer definitions.
+	 */
+	private static void registerLayerDefinitions() {
+		EntityModelLayerRegistry.registerModelLayer(CamelliaHeadDeco.LAYER_LOCATION, CamelliaHeadDeco::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(LampreyModel.LAYER_LOCATION, LampreyModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(TunaModel.LAYER_LOCATION, TunaModel::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(DeerModel.LAYER_LOCATION, DeerModelData::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(BoarModel.LAYER_LOCATION, BoarModelData::createBodyLayer);
+		EntityModelLayerRegistry.registerModelLayer(CrabModel.LAYER_LOCATION, CrabModelData::createBodyLayer);
+	}
+
+	/**
+	 * Adds the camellia head layer to every living entity renderer (players included) with a humanoid model.
+	 */
+	private static void registerWingsLayer() {
+		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+			if (renderer.getModel() instanceof HumanoidModel<?>) {
+				addLayer(renderer, helper, ctx.getModelSet());
+			}
 		});
-
-	}
-
-	@SubscribeEvent
-	public static void registerOverlay(RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.CROSSHAIR, YoukaisHomecoming.loc("info_tile"), new TileInfoDisplay());
-		event.registerAbove(VanillaGuiLayers.CROSSHAIR, YoukaisHomecoming.loc("cuisine_hint"), new HintOverlay());
-	}
-
-	@SubscribeEvent
-	public static void registerClientTooltip(RegisterClientTooltipComponentFactoriesEvent event) {
-		event.register(TileTooltip.class, TileClientTooltip::new);
-	}
-
-	@SubscribeEvent
-	public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-		event.registerLayerDefinition(CamelliaHeadDeco.LAYER_LOCATION, CamelliaHeadDeco::createBodyLayer);
-		event.registerLayerDefinition(LampreyModel.LAYER_LOCATION, LampreyModel::createBodyLayer);
-		event.registerLayerDefinition(TunaModel.LAYER_LOCATION, TunaModel::createBodyLayer);
-		event.registerLayerDefinition(DeerModel.LAYER_LOCATION, DeerModelData::createBodyLayer);
-		event.registerLayerDefinition(BoarModel.LAYER_LOCATION, BoarModelData::createBodyLayer);
-		event.registerLayerDefinition(CrabModel.LAYER_LOCATION, CrabModelData::createBodyLayer);
-	}
-
-	@SubscribeEvent
-	public static void registerRecipeTab(RegisterRecipeBookCategoriesEvent event) {
-		event.registerBookCategories(YoukaisHomecoming.KETTLE, List.of(YHRecipeCategories.KETTLE));
-		event.registerRecipeCategoryFinder(YHBlocks.KETTLE_RT.get(), e -> YHRecipeCategories.KETTLE);
-	}
-
-	@SubscribeEvent
-	public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
-		event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> registerWingsLayer());
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	public static void registerWingsLayer() {
-		EntityRenderDispatcher disp = Minecraft.getInstance().getEntityRenderDispatcher();
-		var skinMap = disp.getSkinMap();
-		for (EntityRenderer<? extends Player> renderer : skinMap.values()) {
-			if (renderer instanceof LivingEntityRenderer ler) {
-				addLayer(disp, ler);
-			}
-		}
-		disp.renderers.forEach((e, r) -> {
-			if (r instanceof LivingEntityRenderer ler && ler.getModel() instanceof HumanoidModel<?>) {
-				addLayer(disp, ler);
-			}
-		});
-	}
-
-	private static <T extends LivingEntity, M extends HumanoidModel<T>> void addLayer(EntityRenderDispatcher manager, LivingEntityRenderer<T, M> ler) {
-		var mc = Minecraft.getInstance();
-		ler.addLayer(new CamelliaHeadLayer<>(ler, mc.getEntityModels()));
+	private static void addLayer(LivingEntityRenderer renderer, LivingEntityFeatureRendererRegistrationCallback.RegistrationHelper helper, EntityModelSet models) {
+		helper.register(new CamelliaHeadLayer(renderer, models));
 	}
 
 }

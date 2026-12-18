@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.neoforged.neoforge.common.CommonHooks;
 import org.jetbrains.annotations.Nullable;
 
 import static dev.xkmc.youkaishomecoming.content.block.plant.rope.RopeLoggedCropBlock.isRope;
@@ -98,12 +97,9 @@ public abstract class CenterCropVineBlock extends BaseCropVineBlock {
 		if (simulate) return true;
 		assert random != null;
 		Level setter = (Level) level;
-		if (natural && !CommonHooks.canCropGrow(setter, pos, state, random.nextFloat() < speed))
+		if (natural && random.nextFloat() >= speed)
 			return false;
 		setter.setBlock(pos, state, 2);
-		if (natural) {
-			CommonHooks.fireCropGrowPost(setter, pos, state);
-		}
 		return true;
 	}
 
@@ -135,7 +131,7 @@ public abstract class CenterCropVineBlock extends BaseCropVineBlock {
 		if (simulate) return true;
 		assert random != null;
 		Level setter = (Level) level;
-		if (natural && !CommonHooks.canCropGrow(setter, pos, state, random.nextFloat() < speed))
+		if (natural && random.nextFloat() >= speed)
 			return false;
 		if (updateSelf) {
 			setter.setBlock(pos, state, 2);
@@ -143,9 +139,6 @@ public abstract class CenterCropVineBlock extends BaseCropVineBlock {
 			setter.setBlock(source, center.setValue(prop, true), 2);
 		} else {
 			getSide().doGrowth(state, setter, pos, random);
-		}
-		if (natural) {
-			CommonHooks.fireCropGrowPost(setter, pos, state);
 		}
 		return true;
 	}

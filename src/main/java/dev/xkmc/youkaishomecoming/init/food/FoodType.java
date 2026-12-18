@@ -93,7 +93,7 @@ public enum FoodType {
 		if (fast) food.fast();
 		if (alwaysEat) food.alwaysEdible();
 		for (var e : effs) {
-			food.effect(e::getEffect, e.chance());
+			food.effect(e.getEffect(), e.chance());
 		}
 		if (container.asItem() != Items.AIR) {
 			prop.craftRemainder(container.asItem());

@@ -12,7 +12,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.fabric.constants.FabricTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class BasinRecipeCategory extends BaseRecipeCategory<SimpleBasinRecipe, BasinRecipeCategory> {
 
@@ -43,8 +42,7 @@ public class BasinRecipeCategory extends BaseRecipeCategory<SimpleBasinRecipe, B
 
 	public void setRecipe(IRecipeLayoutBuilder builder, SimpleBasinRecipe recipe, IFocusGroup focuses) {
 		if (YHFluidHandler.of(recipe.output) instanceof IYHFluidItem sake) {
-			int amount = recipe.output.getAmount();
-			int count = sake.amount() / amount;
+			int count = (int) (sake.amount() / recipe.output.getAmount());
 			var list = new ArrayList<ItemStack>();
 			for (var e : recipe.input.getItems()) {
 				list.add(e.copyWithCount(count));
@@ -61,7 +59,7 @@ public class BasinRecipeCategory extends BaseRecipeCategory<SimpleBasinRecipe, B
 					.addIngredients(recipe.input);
 			builder.addSlot(RecipeIngredientRole.OUTPUT, 56, 1)
 					.setStandardSlotBackground()
-					.addIngredients(NeoForgeTypes.FLUID_STACK, List.of(recipe.output));
+					.addIngredient(FabricTypes.FLUID_STACK, YHJeiPlugin.fluid(recipe.output));
 		}
 	}
 

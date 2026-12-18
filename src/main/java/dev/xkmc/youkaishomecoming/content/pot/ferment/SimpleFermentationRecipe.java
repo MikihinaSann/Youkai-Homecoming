@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -91,7 +91,7 @@ public class SimpleFermentationRecipe extends FermentationRecipe<SimpleFermentat
 	public ItemStack assemble(FermentationDummyContainer cont, HolderLookup.Provider access) {
 		List<ItemStack> remain = new ArrayList<>();
 		for (var e : cont.items().getAsList()) {
-			ItemStack rem = e.getCraftingRemainingItem();
+			ItemStack rem = e.getRecipeRemainder();
 			if (!rem.isEmpty()) {
 				remain.add(rem);
 			}
@@ -113,7 +113,7 @@ public class SimpleFermentationRecipe extends FermentationRecipe<SimpleFermentat
 		for (var e : remain) {
 			cont.items().addItem(e);
 		}
-		int amount = cont.fluids().getFluidInTank(0).getAmount();
+		long amount = cont.fluids().getFluidInTank(0).getAmount();
 		cont.fluids().clear();
 		if (!outputFluid.isEmpty()) {
 			FluidStack ans = outputFluid.copy();

@@ -2,7 +2,7 @@ package dev.xkmc.youkaishomecoming.content.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.xkmc.youkaishomecoming.compat.curios.CuriosManager;
+import dev.xkmc.youkaishomecoming.compat.trinkets.TrinketsManager;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
 import net.minecraft.client.Minecraft;
@@ -35,7 +35,7 @@ public class CamelliaHeadLayer<T extends LivingEntity, M extends HumanoidModel<T
 
 	@Override
 	public void render(PoseStack pose, MultiBufferSource buffer, int light, T e, float swing, float swingAmp, float pTick, float age, float yaw, float pitch) {
-		if (!CuriosManager.hasHead(e, YHItems.CAMELLIA.get(), true)) return;
+		if (!TrinketsManager.hasHead(e, YHItems.CAMELLIA.get(), true)) return;
 		getParentModel().copyPropertiesTo(model);
 		pose.pushPose();
 

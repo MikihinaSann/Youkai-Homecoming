@@ -1,0 +1,15 @@
+// Vendored from L2 libraries (lcy0x1), ported to Fabric
+package dev.xkmc.l2core.util;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+/**
+ * Tells if such method / field is and should only be used in logical server
+ */
+@Retention(RetentionPolicy.SOURCE)
+@Target({ElementType.FIELD, ElementType.METHOD})
+public @interface DoubleSidedCall {
+}

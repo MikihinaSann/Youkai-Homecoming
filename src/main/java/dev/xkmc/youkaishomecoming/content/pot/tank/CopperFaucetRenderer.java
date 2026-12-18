@@ -5,7 +5,7 @@ import dev.xkmc.youkaishomecoming.util.FluidRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.neoforged.neoforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 public class CopperFaucetRenderer implements BlockEntityRenderer<CopperFaucetBlockEntity> {
 

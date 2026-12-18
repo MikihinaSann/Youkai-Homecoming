@@ -1,75 +1,158 @@
 package dev.xkmc.youkaishomecoming.content.pot.steamer;
 
 import dev.xkmc.youkaishomecoming.content.item.food.FoodBlockItem;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import org.jetbrains.annotations.NotNull;
 
-public record SteamerItemHandler(
-		SteamerBlockEntity be, Level level, RackData rack
-) implements IItemHandlerModifiable {
+import java.util.Arrays;
+import java.util.Iterator;
 
-	@Override
-	public void setStackInSlot(int index, @NotNull ItemStack stack) {
-		if (index < 0 || index >= 4) return;
-		var item = rack.list[index];
-		if (item == null) rack.list[index] = item = new RackItemData();
-		item.setStack(be, stack);
+/**
+ * Item storage of one rack (4 slots, one item each). Items can only be extracted once they finished steaming
+ * ({@link RackItemData#mayExtract()}).
+ */
+public class SteamerItemHandler implements SlottedStorage<ItemVariant> {
+
+	private final SteamerBlockEntity be;
+	private final RackData rack;
+	private final Slot[] slots = new Slot[4];
+
+	public SteamerItemHandler(SteamerBlockEntity be, RackData rack) {
+		this.be = be;
+		this.rack = rack;
+		for (int i = 0; i < slots.length; i++) {
+			slots[i] = new Slot(i);
+		}
 	}
 
 	@Override
-	public int getSlots() {
-		return 4;
+	public int getSlotCount() {
+		return slots.length;
 	}
 
 	@Override
-	public @NotNull ItemStack getStackInSlot(int index) {
-		if (index < 0 || index >= 4) return ItemStack.EMPTY;
-		var item = rack.list[index];
-		return item == null ? ItemStack.EMPTY : item.stack;
+	public SingleSlotStorage<ItemVariant> getSlot(int slot) {
+		return slots[slot];
 	}
 
 	@Override
-	public @NotNull ItemStack insertItem(int index, @NotNull ItemStack stack, boolean simulate) {
-		if (index < 0 || index >= 4) return stack;
-		if (stack.getItem() instanceof FoodBlockItem) {
-			if (index != 0) return stack;
-			for (int i = 0; i < 4; i++) {
-				if (rack.list[index] != null && !rack.list[index].stack.isEmpty())
-					return stack;
+	public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+		StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+		for (var slot : slots) {
+			long inserted = slot.insert(resource, maxAmount, transaction);
+			if (inserted > 0) return inserted;
+		}
+		return 0;
+	}
+
+	@Override
+	public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+		StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+		long extracted = 0;
+		for (var slot : slots) {
+			extracted += slot.extract(resource, maxAmount - extracted, transaction);
+			if (extracted >= maxAmount) break;
+		}
+		return extracted;
+	}
+
+	@Override
+	public Iterator<StorageView<ItemVariant>> iterator() {
+		return Arrays.<StorageView<ItemVariant>>asList(slots).iterator();
+	}
+
+	private class Slot extends SnapshotParticipant<ItemStack> implements SingleSlotStorage<ItemVariant> {
+
+		private final int index;
+
+		private Slot(int index) {
+			this.index = index;
+		}
+
+		private ItemStack stack() {
+			var item = rack.list[index];
+			return item == null ? ItemStack.EMPTY : item.stack;
+		}
+
+		@Override
+		public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+			StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+			var level = be.getLevel();
+			if (level == null || maxAmount < 1) return 0;
+			if (resource.getItem() instanceof FoodBlockItem && index != 0) return 0;
+			if (!stack().isEmpty()) return 0;
+			if (!RackData.isValid(level, resource.toStack())) return 0;
+			updateSnapshots(transaction);
+			var item = rack.list[index];
+			if (item == null) rack.list[index] = item = new RackItemData();
+			item.stack = resource.toStack(1);
+			item.setChanged();
+			return 1;
+		}
+
+		@Override
+		public long extract(ItemVariant resource, long maxAmount, TransactionContext transaction) {
+			StoragePreconditions.notBlankNotNegative(resource, maxAmount);
+			var item = rack.list[index];
+			if (item == null || item.stack.isEmpty() || !resource.matches(item.stack)) return 0;
+			if (!item.mayExtract()) return 0;
+			int amount = (int) Math.min(maxAmount, item.stack.getCount());
+			updateSnapshots(transaction);
+			ItemStack remain = item.stack.copy();
+			remain.shrink(amount);
+			item.stack = remain.isEmpty() ? ItemStack.EMPTY : remain;
+			if (item.stack.isEmpty()) item.lastInteractPlayer = null;
+			item.setChanged();
+			return amount;
+		}
+
+		@Override
+		public boolean isResourceBlank() {
+			return stack().isEmpty();
+		}
+
+		@Override
+		public ItemVariant getResource() {
+			return ItemVariant.of(stack());
+		}
+
+		@Override
+		public long getAmount() {
+			return stack().getCount();
+		}
+
+		@Override
+		public long getCapacity() {
+			return Math.max(1, stack().getCount());
+		}
+
+		@Override
+		protected ItemStack createSnapshot() {
+			return stack();
+		}
+
+		@Override
+		protected void readSnapshot(ItemStack snapshot) {
+			var item = rack.list[index];
+			if (item == null) {
+				if (snapshot.isEmpty()) return;
+				rack.list[index] = item = new RackItemData();
 			}
+			item.stack = snapshot;
+			item.setChanged();
 		}
-		var item = rack.list[index];
-		if (item == null) rack.list[index] = item = new RackItemData();
-		if (!item.stack.isEmpty()) return stack;
-		if (!simulate) {
-			item.setStack(be, stack.copyWithCount(1));
+
+		@Override
+		protected void onFinalCommit() {
+			be.notifyTile();
 		}
-		return stack.copyWithCount(stack.getCount() - 1);
-	}
 
-	@Override
-	public @NotNull ItemStack extractItem(int index, int amount, boolean simulate) {
-		if (index < 0 || index >= 4 || amount <= 0) return ItemStack.EMPTY;
-		var item = rack.list[index];
-		if (item == null || item.stack.isEmpty()) return ItemStack.EMPTY;
-		if (!item.mayExtract()) return ItemStack.EMPTY;
-		ItemStack ans = item.stack.copy();
-		if (!simulate) {
-			item.setStack(be, ItemStack.EMPTY);
-		}
-		return ans;
-	}
-
-	@Override
-	public int getSlotLimit(int slot) {
-		return 1;
-	}
-
-	@Override
-	public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-		return RackData.isValid(level, stack);
 	}
 
 }

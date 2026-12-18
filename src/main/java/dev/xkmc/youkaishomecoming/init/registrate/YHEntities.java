@@ -1,7 +1,6 @@
 package dev.xkmc.youkaishomecoming.init.registrate;
 
-import
-		com.tterrag.registrate.util.entry.EntityEntry;
+import com.tterrag.registrate.util.entry.EntityEntry;
 import dev.xkmc.youkaishomecoming.content.block.furniture.ChairEntity;
 import dev.xkmc.youkaishomecoming.content.block.furniture.NothingRenderer;
 import dev.xkmc.youkaishomecoming.content.entity.boar.BoarEntity;
@@ -21,7 +20,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraft.world.entity.EntityDimensions;
 
 public class YHEntities {
 
@@ -34,11 +33,11 @@ public class YHEntities {
 
 	static {
 
-		YoukaisHomecoming.REGISTRATE.defaultCreativeTab(YoukaisHomecoming.TAB.getKey());
+		YoukaisHomecoming.REGISTRATE.defaultCreativeTab(YoukaisHomecoming.TAB.key());
 		LAMPREY = YoukaisHomecoming.REGISTRATE
 				.entity("lamprey", LampreyEntity::new, MobCategory.WATER_AMBIENT)
-				.properties(e -> e.sized(0.5F, 0.4F).clientTrackingRange(4))
-				.spawnPlacement(SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WaterAnimal::checkSurfaceWaterAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE)
+				.properties(e -> e.dimensions(EntityDimensions.fixed(0.5F, 0.4F)).trackRangeChunks(4))
+				.spawnPlacement(SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WaterAnimal::checkSurfaceWaterAnimalSpawnRules)
 				.attributes(LampreyEntity::createAttributes)
 				.renderer(() -> LampreyRenderer::new)
 				.spawnEgg(-3814463, -6646165).build()
@@ -46,8 +45,8 @@ public class YHEntities {
 
 		TUNA = YoukaisHomecoming.REGISTRATE
 				.entity("tuna", TunaEntity::new, MobCategory.WATER_AMBIENT)
-				.properties(e -> e.sized(3F, 1.2F).clientTrackingRange(4))
-				.spawnPlacement(SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WaterAnimal::checkSurfaceWaterAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE)
+				.properties(e -> e.dimensions(EntityDimensions.fixed(3F, 1.2F)).trackRangeChunks(4))
+				.spawnPlacement(SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WaterAnimal::checkSurfaceWaterAnimalSpawnRules)
 				.attributes(TunaEntity::createAttributes)
 				.renderer(() -> TunaRenderer::new)
 				.spawnEgg(0x424F75, 0xE08E46).build()
@@ -55,8 +54,8 @@ public class YHEntities {
 
 		DEER = YoukaisHomecoming.REGISTRATE
 				.entity("deer", DeerEntity::new, MobCategory.CREATURE)
-				.properties(e -> e.sized(0.9f, 2f).clientTrackingRange(10))
-				.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE)
+				.properties(e -> e.dimensions(EntityDimensions.fixed(0.9f, 2f)).trackRangeChunks(10))
+				.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules)
 				.attributes(DeerEntity::createAttributes)
 				.renderer(() -> DeerRenderer::new)
 				.spawnEgg(0xc77e55, 0xe8ddd0).build()
@@ -64,16 +63,16 @@ public class YHEntities {
 
 		BOAR = YoukaisHomecoming.REGISTRATE
 				.entity("boar", BoarEntity::new, MobCategory.CREATURE)
-				.properties(e -> e.sized(1f, 1f).clientTrackingRange(10))
-				.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE)
+				.properties(e -> e.dimensions(EntityDimensions.fixed(1f, 1f)).trackRangeChunks(10))
+				.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules)
 				.attributes(BoarEntity::createAttributes)
 				.renderer(() -> BoarRenderer::new)
 				.spawnEgg(0x60554A, 0x3E342F).build()
 				.loot(EntityLootGen::boar).register();
 		CRAB = YoukaisHomecoming.REGISTRATE
 				.entity("crab", CrabEntity::new, MobCategory.WATER_AMBIENT)
-				.properties(e -> e.sized(0.6f, 0.3f).clientTrackingRange(10))
-				.spawnPlacement(SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WaterAnimal::checkSurfaceWaterAnimalSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE)
+				.properties(e -> e.dimensions(EntityDimensions.fixed(0.6f, 0.3f)).trackRangeChunks(10))
+				.spawnPlacement(SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WaterAnimal::checkSurfaceWaterAnimalSpawnRules)
 				.attributes(CrabEntity::createAttributes)
 				.renderer(() -> CrabRenderer::new)
 				.spawnEgg(0x727e8b, 0xdbc297).build()
@@ -81,7 +80,7 @@ public class YHEntities {
 
 		CHAIR = YoukaisHomecoming.REGISTRATE
 				.<ChairEntity>entity("dining_chair", ChairEntity::new, MobCategory.MISC)
-				.properties(e -> e.sized(0.25f, 0.5f))
+				.properties(e -> e.dimensions(EntityDimensions.fixed(0.25f, 0.5f)))
 				.renderer(() -> NothingRenderer::new)
 				.register();
 

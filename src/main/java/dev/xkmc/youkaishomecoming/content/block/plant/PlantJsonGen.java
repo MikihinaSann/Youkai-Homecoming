@@ -5,6 +5,7 @@ import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.providers.loot.RegistrateBlockLootTables;
 import dev.xkmc.l2core.serial.loot.LootHelper;
 import dev.xkmc.youkaishomecoming.init.food.YHCrops;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -16,9 +17,9 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.Tags;
+import io.github.fabricators_of_create.porting_lib.models.generators.ConfiguredModel;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
 
 public class PlantJsonGen {
 
@@ -58,7 +59,7 @@ public class PlantJsonGen {
 										.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, block.getMaxAge())))
 								.add(LootItem.lootTableItem(crop.getFruits())
 										.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-												pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))));
+												pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))));
 	}
 
 	public static void buildDoubleLoot(RegistrateBlockLootTables pvd, Block block, YHCrops crop) {
@@ -74,7 +75,7 @@ public class PlantJsonGen {
 										.setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CropBlock.AGE, 7)))
 								.add(LootItem.lootTableItem(crop.getSeed())
 										.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-												pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))));
+												pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))));
 	}
 
 	public static void wildDropFruit(RegistrateBlockLootTables pvd, Block block, YHCrops crop) {
@@ -85,7 +86,7 @@ public class PlantJsonGen {
 						.when(silk)
 						.otherwise(pvd.applyExplosionDecay(block, LootItem.lootTableItem(crop.getFruits())
 								.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-										pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))
+										pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))
 				)));
 	}
 
@@ -97,7 +98,7 @@ public class PlantJsonGen {
 						.when(silk)
 						.otherwise(pvd.applyExplosionDecay(block, LootItem.lootTableItem(crop.getSeed())
 								.apply(ApplyBonusCount.addBonusBinomialDistributionCount(
-										pvd.getRegistries().holderOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))
+										pvd.getRegistries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))))
 				)));
 	}
 

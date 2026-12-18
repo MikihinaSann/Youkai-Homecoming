@@ -59,6 +59,8 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SimpleCookingSerializer;
@@ -189,7 +191,7 @@ public class YHBlocks {
 					.blockstate(KettleBlock::buildModel).item().properties(e -> e.stacksTo(1)).build()
 					.tag(BlockTags.MINEABLE_WITH_PICKAXE).register();
 			KETTLE_BE = YoukaisHomecoming.REGISTRATE.blockEntity("kettle", KettleBlockEntity::new).validBlock(KETTLE).register();
-			KETTLE_RT = RT.reg("kettle", RecipeType::simple);
+			KETTLE_RT = RT.reg("kettle", YHBlocks::recipeType);
 			KETTLE_RS = RS.reg("kettle", () -> new BaseRecipe.RecType<>(KettleRecipe.class, KETTLE_RT));
 
 			RACK = YoukaisHomecoming.REGISTRATE.block("drying_rack", p -> new DryingRackBlock(
@@ -199,7 +201,7 @@ public class YHBlocks {
 					.simpleItem().tag(BlockTags.MINEABLE_WITH_AXE).register();
 			RACK_BE = YoukaisHomecoming.REGISTRATE.blockEntity("drying_rack", DryingRackBlockEntity::new)
 					.validBlock(RACK).renderer(() -> DryingRackRenderer::new).register();
-			RACK_RT = RT.reg("drying_rack", RecipeType::simple);
+			RACK_RT = RT.reg("drying_rack", YHBlocks::recipeType);
 			RACK_RS = RS.reg("drying_rack", () -> new SimpleCookingSerializer<>(DryingRackRecipe::new, 100));
 		}
 
@@ -214,7 +216,7 @@ public class YHBlocks {
 					.register();
 			FERMENT_BE = YoukaisHomecoming.REGISTRATE.blockEntity("fermentation_tank", FermentationTankBlockEntity::new)
 					.validBlock(FERMENT).renderer(() -> FermentationTankRenderer::new).register();
-			FERMENT_RT = RT.reg("fermentation", RecipeType::simple);
+			FERMENT_RT = RT.reg("fermentation", YHBlocks::recipeType);
 			FERMENT_RS = RS.reg("simple_fermentation", () -> new BaseRecipe.RecType<>(SimpleFermentationRecipe.class, FERMENT_RT));
 
 			BASIN = YoukaisHomecoming.REGISTRATE.block("wood_basin", p ->
@@ -228,7 +230,7 @@ public class YHBlocks {
 			BASIN_BE = YoukaisHomecoming.REGISTRATE.blockEntity("basin", BasinBlockEntity::new)
 					.validBlock(BASIN).renderer(() -> BasinRenderer::new).register();
 
-			BASIN_RT = RT.reg("basin", RecipeType::simple);
+			BASIN_RT = RT.reg("basin", YHBlocks::recipeType);
 			BASIN_RS = RS.reg("simple_basin", () -> new BaseRecipe.RecType<>(SimpleBasinRecipe.class, BASIN_RT));
 
 		}
@@ -261,7 +263,7 @@ public class YHBlocks {
 					.validBlocks(STEAMER_POT, STEAMER_RACK)
 					.register();
 
-			STEAM_RT = RT.reg("steaming", RecipeType::simple);
+			STEAM_RT = RT.reg("steaming", YHBlocks::recipeType);
 			STEAM_RS = RS.reg("steaming", () -> new SimpleCookingSerializer<>(SteamingRecipe::new, 100));
 
 		}
@@ -341,9 +343,9 @@ public class YHBlocks {
 					.renderer(() -> LargeCookingPotRenderer::new)
 					.register();
 
-			COOKING_RT = RT.reg("pot_cooking", RecipeType::simple);
+			COOKING_RT = RT.reg("pot_cooking", YHBlocks::recipeType);
 			COOKING_UNORDER = RS.reg("unordered_cooking", () -> new BaseRecipe.RecType<>(UnorderedCookingRecipe.class, COOKING_RT));
-			SOUP_RT = RT.reg("soup_base", RecipeType::simple);
+			SOUP_RT = RT.reg("soup_base", YHBlocks::recipeType);
 			IMMEDIATE_SOUP = RS.reg("immediate_soup", () -> new BaseRecipe.RecType<>(SimpleSoupBaseRecipe.class, SOUP_RT));
 
 		}
@@ -396,7 +398,7 @@ public class YHBlocks {
 					.validBlock(CUISINE_BOARD)
 					.renderer(() -> CuisineBoardRenderer::new)
 					.register();
-			CUISINE_RT = RT.reg("cuisine", RecipeType::simple);
+			CUISINE_RT = RT.reg("cuisine", YHBlocks::recipeType);
 			CUISINE_ORDER = RS.reg("cuisine_ordered", () -> new BaseRecipe.RecType<>(OrderedCuisineRecipe.class, CUISINE_RT));
 			CUISINE_UNORDER = RS.reg("cuisine_unordered", () -> new BaseRecipe.RecType<>(UnorderedCuisineRecipe.class, CUISINE_RT));
 			CUISINE_MIXED = RS.reg("cuisine_mixed", () -> new BaseRecipe.RecType<>(MixedCuisineRecipe.class, CUISINE_RT));
@@ -476,6 +478,16 @@ public class YHBlocks {
 
 		}
 
+	}
+
+	private static <T extends Recipe<?>> RecipeType<T> recipeType(ResourceLocation id) {
+		String name = id.toString();
+		return new RecipeType<>() {
+			@Override
+			public String toString() {
+				return name;
+			}
+		};
 	}
 
 	public static void register() {

@@ -35,8 +35,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.block.entity.HeatableBlockEntity;
 import vectorwing.farmersdelight.common.tag.ModTags;
@@ -56,7 +58,20 @@ public abstract class CookingBlockEntity extends TimedRecipeBlockEntity<PotCooki
 	private boolean recheckSoup = true;
 	private @Nullable Player lastPlayer;
 
-	private final IItemHandler handler = new InvWrapper(items);
+	private final InventoryStorage handler = InventoryStorage.of(items, null);
+
+	/**
+	 * Exposes the pot inventories to the Fabric Transfer API. Must be called after block entity registration.
+	 */
+	public static void register() {
+		register(YHBlocks.SMALL_POT_BE.get());
+		register(YHBlocks.MID_POT_BE.get());
+		register(YHBlocks.LARGE_POT_BE.get());
+	}
+
+	private static <T extends CookingBlockEntity> void register(BlockEntityType<T> type) {
+		ItemStorage.SIDED.registerForBlockEntity((be, dir) -> be.getItemCap(dir), type);
+	}
 
 	public CookingBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -158,7 +173,7 @@ public abstract class CookingBlockEntity extends TimedRecipeBlockEntity<PotCooki
 		SimpleContainer copy = new SimpleContainer(items.getContainerSize());
 		for (int i = 0; i < items.getContainerSize(); i++) {
 			var stack = items.getItem(i);
-			if (stack.isEmpty() || stack.hasCraftingRemainingItem() || SlipBottleItem.isSlipContainer(stack)) continue;
+			if (stack.isEmpty() || !stack.getRecipeRemainder().isEmpty() || SlipBottleItem.isSlipContainer(stack)) continue;
 			copy.addItem(stack.copy());
 		}
 		return List.of(copy);
@@ -222,7 +237,7 @@ public abstract class CookingBlockEntity extends TimedRecipeBlockEntity<PotCooki
 		return ans;
 	}
 
-	public @Nullable IItemHandler getItemCap(@Nullable Direction dir) {
+	public @Nullable Storage<ItemVariant> getItemCap(@Nullable Direction dir) {
 		return handler;
 	}
 

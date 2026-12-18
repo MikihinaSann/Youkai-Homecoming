@@ -13,14 +13,13 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import dev.xkmc.youkaishomecoming.content.block.plant.CropSoil;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.CommonHooks;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 
@@ -80,9 +79,8 @@ public abstract class VineTrunkBlock extends BushBlock implements BonemealableBl
 			if (!natural) {
 				setter.setBlock(pos, state.setValue(MERGED, true), 2);
 				return true;
-			} else if (CommonHooks.canCropGrow(setter, pos, state, random.nextFloat() < speed)) {
+			} else if (random.nextFloat() < speed) {
 				setter.setBlock(pos, state.setValue(MERGED, true), 2);
-				CommonHooks.fireCropGrowPost(setter, pos, state);
 				return true;
 			}
 			return false;
@@ -106,7 +104,7 @@ public abstract class VineTrunkBlock extends BushBlock implements BonemealableBl
 		if (z && x) {
 			z = random.nextBoolean();
 		}
-		if (natural && !CommonHooks.canCropGrow(setter, pos, state, random.nextFloat() < speed))
+		if (natural && random.nextFloat() >= speed)
 			return false;
 		BlockState topState = getTop().defaultBlockState();
 		if (z) {
@@ -135,9 +133,6 @@ public abstract class VineTrunkBlock extends BushBlock implements BonemealableBl
 			}
 		}
 		setter.setBlock(up, topState, 2);
-		if (natural) {
-			CommonHooks.fireCropGrowPost(setter, up, topState);
-		}
 		return true;
 	}
 
@@ -159,14 +154,12 @@ public abstract class VineTrunkBlock extends BushBlock implements BonemealableBl
 	protected float getGrowthSpeed(BlockGetter level, BlockPos pos) {
 		float f = 1;
 		BlockPos blockpos = pos.below();
-		var self = level.getBlockState(pos);
 
 		for (int i = -1; i <= 1; ++i) {
 			for (int j = -1; j <= 1; ++j) {
 				float f1 = 0;
 				BlockState blockstate = level.getBlockState(blockpos.offset(i, 0, j));
-				var soil = blockstate.canSustainPlant(level, blockpos.offset(i, 0, j), net.minecraft.core.Direction.UP, self);
-				if (soil.isTrue() || soil.isDefault() && blockstate.getBlock() instanceof FarmBlock) {
+				if (CropSoil.sustains(blockstate)) {
 					f1 = 1;
 					if (blockstate.is(ModBlocks.RICH_SOIL.get()) || blockstate.is(ModBlocks.RICH_SOIL_FARMLAND.get())) {
 						f1 = 3;

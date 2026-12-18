@@ -1,15 +1,24 @@
 package dev.xkmc.youkaishomecoming.content.pot.basin;
 
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeInput;
 
-public class BasinInput extends RecipeWrapper {
+public class BasinInput implements RecipeInput {
 
 	protected final BasinBlockEntity be;
 
 	public BasinInput(BasinBlockEntity be) {
-		super(new InvWrapper(be.items));
 		this.be = be;
+	}
+
+	@Override
+	public ItemStack getItem(int index) {
+		return be.items.getItem(index);
+	}
+
+	@Override
+	public int size() {
+		return be.items.getContainerSize();
 	}
 
 }

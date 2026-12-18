@@ -1,6 +1,8 @@
 package dev.xkmc.youkaishomecoming.content.pot.overlay;
 
 import dev.xkmc.youkaishomecoming.util.OverlayUtil;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,9 +18,22 @@ import java.util.List;
 
 public class TileInfoDisplay implements LayeredDraw.Layer {
 
+	/**
+	 * Client hook: registers the block info / cuisine hint HUD overlays and the tile tooltip component factory.
+	 */
+	public static void initClient() {
+		LayeredDraw.Layer info = new TileInfoDisplay();
+		LayeredDraw.Layer hint = new HintOverlay();
+		HudRenderCallback.EVENT.register((g, delta) -> {
+			info.render(g, delta);
+			hint.render(g, delta);
+		});
+		TooltipComponentCallback.EVENT.register(data -> data instanceof TileTooltip tooltip ? new TileClientTooltip(tooltip) : null);
+	}
+
 	@Override
 	public void render(GuiGraphics g, DeltaTracker pTick) {
-		if (Minecraft.getInstance().screen != null) return;
+		if (Minecraft.getInstance().screen != null || Minecraft.getInstance().options.hideGui) return;
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) return;
 		var hit = Minecraft.getInstance().hitResult;

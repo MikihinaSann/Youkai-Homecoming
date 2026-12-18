@@ -5,6 +5,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -19,12 +24,9 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 
+@Environment(EnvType.CLIENT)
 public class FluidRenderer {
 	public FluidRenderer() {
 	}
@@ -34,7 +36,7 @@ public class FluidRenderer {
 	}
 
 	public static void renderWaterBox(float xMin, float yMin, float zMin, float xMax, float yMax, float zMax, MultiBufferSource buffer, PoseStack ms, int light, int colorOverride) {
-		renderFluidBox(new FluidStack(Fluids.WATER, 1000), xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light, false, colorOverride);
+		renderFluidBox(new FluidStack(Fluids.WATER, FluidUnits.BUCKET), xMin, yMin, zMin, xMax, yMax, zMax, buffer, ms, light, false, colorOverride);
 	}
 
 	public static void renderFluidBox(FluidStack fluidStack, float xMin, float yMin, float zMin, float xMax, float yMax, float zMax, MultiBufferSource buffer, PoseStack ms, int light, boolean renderBottom, int colorOverride) {
@@ -46,21 +48,22 @@ public class FluidRenderer {
 	}
 
 	public static void renderFluidBox(FluidStack fluidStack, float xMin, float yMin, float zMin, float xMax, float yMax, float zMax, VertexConsumer builder, PoseStack ms, int light, boolean renderBottom, int colorOverride) {
-		Fluid fluid = fluidStack.getFluid();
-		IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid);
-		FluidType fluidAttributes = fluid.getFluidType();
-		int color = clientFluid.getTintColor(fluidStack);
-		if (colorOverride != 0) {
-			color = colorOverride;
-		}
+		var variant = fluidStack.getVariant();
+		TextureAtlasSprite sprite = FluidVariantRendering.getSprite(variant);
+		if (sprite == null) return;
+		int color = colorOverride != 0 ? colorOverride : FluidVariantRendering.getColor(variant);
 		int blockLightIn = light >> 4 & 15;
-		int luminosity = Math.max(blockLightIn, fluidAttributes.getLightLevel(fluidStack));
+		int luminosity = Math.max(blockLightIn, FluidVariantAttributes.getLuminance(variant));
 		light = light & 15728640 | luminosity << 4;
-		renderFluidBox(clientFluid.getStillTexture(fluidStack), xMin, yMin, zMin, xMax, yMax, zMax, builder, ms, light, renderBottom, color);
+		renderFluidBox(sprite, xMin, yMin, zMin, xMax, yMax, zMax, builder, ms, light, renderBottom, color);
 	}
 
 	public static void renderFluidBox(ResourceLocation tex, float xMin, float yMin, float zMin, float xMax, float yMax, float zMax, VertexConsumer builder, PoseStack ms, int light, boolean renderBottom, int color) {
 		TextureAtlasSprite fluidTexture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(tex);
+		renderFluidBox(fluidTexture, xMin, yMin, zMin, xMax, yMax, zMax, builder, ms, light, renderBottom, color);
+	}
+
+	public static void renderFluidBox(TextureAtlasSprite fluidTexture, float xMin, float yMin, float zMin, float xMax, float yMax, float zMax, VertexConsumer builder, PoseStack ms, int light, boolean renderBottom, int color) {
 		ms.pushPose();
 		for (Direction side : Direction.values()) {
 			if (side != Direction.DOWN || renderBottom) {

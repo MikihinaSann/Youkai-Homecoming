@@ -6,7 +6,7 @@ import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 @SerialClass
 public class SimpleBasinRecipe extends BasinRecipe<SimpleBasinRecipe> {

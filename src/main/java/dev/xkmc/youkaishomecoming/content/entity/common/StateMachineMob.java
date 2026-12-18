@@ -1,7 +1,7 @@
 package dev.xkmc.youkaishomecoming.content.entity.common;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import io.github.fabricators_of_create.porting_lib.entity.IEntityWithComplexSpawn;
 
 import java.util.List;
 

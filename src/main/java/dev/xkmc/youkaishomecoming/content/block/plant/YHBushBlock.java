@@ -17,8 +17,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.common.CommonHooks;
+import io.github.fabricators_of_create.porting_lib.models.generators.ConfiguredModel;
 
 import java.util.function.Supplier;
 
@@ -50,11 +49,10 @@ public class YHBushBlock extends BushBlock {
 
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (!state.getValue(FLOWERING)) {
-			if (CommonHooks.canCropGrow(level, pos, state, random.nextInt(5) == 0)) {
+			if (random.nextInt(5) == 0) {
 				BlockState next = state.setValue(FLOWERING, true);
 				level.setBlock(pos, next, 2);
 				level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(next));
-				CommonHooks.fireCropGrowPost(level, pos, state);
 			}
 		}
 	}

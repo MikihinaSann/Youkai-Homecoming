@@ -32,7 +32,7 @@ public class HintOverlay implements LayeredDraw.Layer {
 		int prev = start;
 		start = 0;
 		var player = Minecraft.getInstance().player;
-		if (player == null || Minecraft.getInstance().screen != null) return;
+		if (player == null || Minecraft.getInstance().screen != null || Minecraft.getInstance().options.hideGui) return;
 		var hit = Minecraft.getInstance().hitResult;
 		if (!(hit instanceof BlockHitResult bhit)) return;
 		var level = player.level();

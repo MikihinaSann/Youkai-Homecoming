@@ -12,8 +12,12 @@ import dev.xkmc.youkaishomecoming.content.pot.table.recipe.CuisineRecipe;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
 import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import mezz.jei.api.IModPlugin;
-import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.fabric.ingredients.fluids.IJeiFluidIngredient;
+import mezz.jei.api.fabric.ingredients.fluids.JeiFluidIngredient;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -28,7 +32,9 @@ import vectorwing.farmersdelight.common.registry.ModBlocks;
 
 import java.util.Objects;
 
-@JeiPlugin
+/**
+ * Loaded by JEI through the {@code jei_mod_plugin} entrypoint in fabric.mod.json (client only).
+ */
 public class YHJeiPlugin implements IModPlugin {
 
 	public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(YoukaisHomecoming.MODID, "main");
@@ -43,6 +49,13 @@ public class YHJeiPlugin implements IModPlugin {
 	public static final RecipeType<PotCookingRecipe<?>> POT_COOKING = RecipeType.create(YoukaisHomecoming.MODID, "pot_cooking", Wrappers.cast(PotCookingRecipe.class));
 	public static final RecipeType<PotCookingRecipe<?>> STOCK_COOKING = RecipeType.create(YoukaisHomecoming.MODID, "stock_cooking", Wrappers.cast(PotCookingRecipe.class));
 
+	/**
+	 * JEI Fabric fluid ingredient; amounts are droplets on both sides.
+	 */
+	static IJeiFluidIngredient fluid(FluidStack stack) {
+		return new JeiFluidIngredient(stack.getVariant(), stack.getAmount());
+	}
+
 	@Override
 	public ResourceLocation getPluginUid() {
 		return ID;
@@ -50,11 +63,21 @@ public class YHJeiPlugin implements IModPlugin {
 
 	@Override
 	public void registerItemSubtypes(ISubtypeRegistration registration) {
-		registration.registerSubtypeInterpreter(YHItems.SAKE_BOTTLE.get(), this::slipSubType);
+		registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, YHItems.SAKE_BOTTLE.get(), new SlipSubtype());
 	}
 
-	private String slipSubType(ItemStack stack, UidContext uid) {
-		return SlipBottleItem.getFluid(stack).getFluid().builtInRegistryHolder().unwrapKey().orElseThrow().location().toString();
+	private static class SlipSubtype implements ISubtypeInterpreter<ItemStack> {
+
+		@Override
+		public Object getSubtypeData(ItemStack stack, UidContext context) {
+			return SlipBottleItem.getFluid(stack).getFluid();
+		}
+
+		@Override
+		public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+			return SlipBottleItem.getFluid(stack).getFluid().builtInRegistryHolder().unwrapKey().orElseThrow().location().toString();
+		}
+
 	}
 
 	public void registerCategories(IRecipeCategoryRegistration registry) {

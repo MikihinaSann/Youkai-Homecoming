@@ -13,6 +13,12 @@ import dev.xkmc.youkaishomecoming.init.data.YHLangData;
 import dev.xkmc.youkaishomecoming.init.registrate.YHBlocks;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
 import dev.xkmc.youkaishomecoming.util.DCFluid;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,8 +35,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.block.entity.HeatableBlockEntity;
 
@@ -46,12 +50,27 @@ public class KettleBlockEntity extends TimedRecipeBlockEntity<KettleRecipe, Kett
 	private final KettleContainer items = new KettleContainer(4).setMax(1).add(this);
 
 	@SerialField
-	public final BaseTank fluids = new BaseTank(1, 1000).add(this);
+	public final BaseTank fluids = new BaseTank(1, FluidUnits.BUCKET).add(this);
 
+	/**
+	 * heat is counted in millibuckets of water that have been heated up
+	 */
 	@SerialField
 	private int heat = 0;
 
-	private final IItemHandler itemHandler = new InvWrapper(items);
+	private final InventoryStorage itemHandler = InventoryStorage.of(items, null);
+
+	/**
+	 * Exposes the kettle inventory and tank to the Fabric Transfer API. Must be called after block entity registration.
+	 */
+	public static void register() {
+		ItemStorage.SIDED.registerForBlockEntity((be, dir) -> be.getItemCap(dir), YHBlocks.KETTLE_BE.get());
+		FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.getFluidCap(dir), YHBlocks.KETTLE_BE.get());
+	}
+
+	private static int mb(long droplets) {
+		return (int) FluidUnits.toMb(droplets);
+	}
 
 	public KettleBlockEntity(BlockEntityType<KettleBlockEntity> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -81,7 +100,7 @@ public class KettleBlockEntity extends TimedRecipeBlockEntity<KettleRecipe, Kett
 	protected boolean shouldStopProcessing(Level level) {
 		if (heat < 1000) return true;
 		var stack = fluids.getFluidInTank(0);
-		if (stack.getAmount() < 1000) return true;
+		if (stack.getAmount() < FluidUnits.BUCKET) return true;
 		return !stack.getFluid().is(FluidTags.WATER);
 	}
 
@@ -107,8 +126,8 @@ public class KettleBlockEntity extends TimedRecipeBlockEntity<KettleRecipe, Kett
 		if (level == null) return;
 		var fluid = fluids.getFluidInTank(0);
 		if (fluid.getFluid().is(FluidTags.WATER)) {
-			if (heat >= fluid.getAmount())
-				heat = fluid.getAmount();
+			if (heat >= mb(fluid.getAmount()))
+				heat = mb(fluid.getAmount());
 			else {
 				if (isHeated(level, getBlockPos()))
 					heat++;
@@ -124,16 +143,16 @@ public class KettleBlockEntity extends TimedRecipeBlockEntity<KettleRecipe, Kett
 	}
 
 	public void readFromStack(ItemStack stack) {
-		var cont = stack.get(YHItems.DC_ITEMS);
+		var cont = YHItems.DC_ITEMS.get(stack);
 		if (cont != null) {
-			for (int i = 0; i < cont.getSlots(); i++) {
-				items.addItem(cont.getStackInSlot(i));
+			for (var e : cont.nonEmptyItems()) {
+				items.addItem(e);
 			}
 		}
-		var fluid = stack.get(YHItems.DC_FLUID);
+		var fluid = YHItems.DC_FLUID.get(stack);
 		if (fluid != null)
 			fluids.set(1, 0, fluid.stack().copy());
-		heat = stack.getOrDefault(YHItems.DC_HEAT, 0);
+		heat = YHItems.DC_HEAT.getOrDefault(stack, 0);
 	}
 
 	@Override
@@ -142,9 +161,9 @@ public class KettleBlockEntity extends TimedRecipeBlockEntity<KettleRecipe, Kett
 		ItemStack stack = state.getBlock().asItem().getDefaultInstance();
 		var ans = ItemContainerContents.fromItems(items.getAsList());
 		items.clear();
-		stack.set(YHItems.DC_ITEMS, ans);
-		stack.set(YHItems.DC_FLUID, new DCFluid(fluids.getFluidInTank(0).copy()));
-		stack.set(YHItems.DC_HEAT, heat);
+		YHItems.DC_ITEMS.set(stack, ans);
+		YHItems.DC_FLUID.set(stack, new DCFluid(fluids.getFluidInTank(0).copy()));
+		YHItems.DC_HEAT.set(stack, heat);
 		level.removeBlock(pos, false);
 		if (player.getMainHandItem().isEmpty()) {
 			player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -174,18 +193,19 @@ public class KettleBlockEntity extends TimedRecipeBlockEntity<KettleRecipe, Kett
 			heat = 0;
 			return;
 		}
-		heat = Math.min(fluid.getAmount(), heat + val);
+		heat = Math.min(mb(fluid.getAmount()), heat + val);
 	}
 
 	public void prepareforHotWater(int space) {
 		var fluid = fluids.getFluidInTank(0);
 		if (!fluid.getFluid().is(FluidTags.WATER)) return;
-		if (heat < fluid.getAmount() && fluid.getAmount() + space > 1000) {
-			fluid.setAmount(Math.max(heat, 1000 - space));
+		int amount = mb(fluid.getAmount());
+		if (heat < amount && amount + space > 1000) {
+			fluid.setAmount(FluidUnits.mb(Math.max(heat, 1000 - space)));
 		}
 	}
 
-	public @Nullable IItemHandler getItemCap(@Nullable Direction dir) {
+	public @Nullable Storage<ItemVariant> getItemCap(@Nullable Direction dir) {
 		return itemHandler;
 	}
 

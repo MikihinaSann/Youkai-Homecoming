@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 
 import java.util.List;
 
@@ -42,7 +42,7 @@ public class FermentationTankRenderer implements BlockEntityRenderer<Fermentatio
 		}
 		FluidStack fluid = be.fluids.getFluidInTank(0);
 		if (!fluid.isEmpty()) {
-			float h = 12f / 16 * fluid.getAmount() / 1000;
+			float h = 12f / 16 * fluid.getAmount() / be.fluids.getTankCapacity(0);
 			FluidRenderer.renderFluidBox(fluid, 3f / 16, 2f / 16, 3f / 16,
 					13f / 16, 2f / 16 + h, 13f / 16,
 					buffer, pose, light, false, 0);

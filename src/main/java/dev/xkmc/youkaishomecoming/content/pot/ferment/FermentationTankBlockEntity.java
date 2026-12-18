@@ -23,9 +23,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-import org.jetbrains.annotations.NotNull;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -38,9 +41,14 @@ public class FermentationTankBlockEntity extends TimedRecipeBlockEntity<Fermenta
 	public final FermentationItemContainer items = new FermentationItemContainer().setMax(1).add(this);
 
 	@SerialField
-	public final BaseTank fluids = new BaseTank(1, 1000).add(this);
+	public final BaseTank fluids = new BaseTank(1, FluidUnits.mb(1000)).add(this);
 
-	private final IItemHandler itemHandler = new InvWrapper(items);
+	private final Storage<ItemVariant> itemHandler = InventoryStorage.of(items, null);
+
+	public static void register() {
+		ItemStorage.SIDED.registerForBlockEntity((be, dir) -> be.getItemCap(dir), YHBlocks.FERMENT_BE.get());
+		FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.fluids, YHBlocks.FERMENT_BE.get());
+	}
 
 	public FermentationTankBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -109,7 +117,7 @@ public class FermentationTankBlockEntity extends TimedRecipeBlockEntity<Fermenta
 		}
 	}
 
-	public @Nullable IItemHandler getItemCap(@Nullable Direction dir) {
+	public @Nullable Storage<ItemVariant> getItemCap(@Nullable Direction dir) {
 		return itemHandler;
 	}
 

@@ -1,24 +1,18 @@
 package dev.xkmc.youkaishomecoming.content.item.fluid;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 
+@Environment(EnvType.CLIENT)
 public class FluidColorHelper {
 
 	public static int getColor(FluidStack fluidStack) {
 		if (YHFluidHandler.of(fluidStack) instanceof IYHFluidItem item) {
 			return item.getColor();
 		}
-		Fluid fluid = fluidStack.getFluid();
-		IClientFluidTypeExtensions clientFluid = IClientFluidTypeExtensions.of(fluid);
-		FluidType fluidAttributes = fluid.getFluidType();
-		TextureAtlasSprite fluidTexture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(clientFluid.getStillTexture(fluidStack));
-		return clientFluid.getTintColor(fluidStack);
+		return FluidVariantRendering.getColor(fluidStack.getVariant());
 	}
 
 }

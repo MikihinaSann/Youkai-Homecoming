@@ -1,6 +1,8 @@
 package dev.xkmc.youkaishomecoming.content.item.food;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -12,7 +14,7 @@ import vectorwing.farmersdelight.common.Configuration;
 
 import java.util.List;
 
-public class YHFoodItem extends Item {
+public class YHFoodItem extends Item implements DynamicFoodItem {
 
 	private final UseAnim anim;
 
@@ -28,6 +30,24 @@ public class YHFoodItem extends Item {
 	@Override
 	public UseAnim getUseAnimation(ItemStack stack) {
 		return anim;
+	}
+
+	@Override
+	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		var food = getFoodProperties(stack, player);
+		if (food == null) return InteractionResultHolder.pass(stack);
+		if (player.canEat(food.canAlwaysEat())) {
+			player.startUsingItem(hand);
+			return InteractionResultHolder.consume(stack);
+		}
+		return InteractionResultHolder.fail(stack);
+	}
+
+	@Override
+	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity consumer) {
+		var food = getFoodProperties(stack, consumer);
+		return food != null ? consumer.eat(level, stack, food) : stack;
 	}
 
 	@Override

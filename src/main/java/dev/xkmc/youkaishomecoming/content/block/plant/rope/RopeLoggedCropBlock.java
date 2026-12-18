@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.CommonHooks;
 import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModSounds;
@@ -75,10 +74,9 @@ public abstract class RopeLoggedCropBlock extends CropBlock implements Harvestab
 		if (!mayGrow(state, level, pos, random)) return;
 		int age = getAge(state);
 		if (mayGrowTo(state, level, pos, age + 1)) {
-			float speed = getGrowthSpeed(state, level, pos);
-			if (CommonHooks.canCropGrow(level, pos, state, random.nextInt((int) (25.0F / speed) + 1) == 0)) {
+			float speed = getGrowthSpeed(state.getBlock(), level, pos);
+			if (random.nextInt((int) (25.0F / speed) + 1) == 0) {
 				growTo(state, level, pos, age + 1);
-				CommonHooks.fireCropGrowPost(level, pos, state);
 			}
 		}
 		postGrowth(level, pos, random);
@@ -165,8 +163,12 @@ public abstract class RopeLoggedCropBlock extends CropBlock implements Harvestab
 		builder.add(getAgeProperty(), ROPELOGGED);
 	}
 
-	public boolean isLadder(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
-		return state.getValue(ROPELOGGED) && state.is(BlockTags.CLIMBABLE);
+	/**
+	 * Replacement for NeoForge's {@code isLadder}: these blocks are in the climbable tag, but only the rope-logged
+	 * states may actually be climbed. Called from a mixin into {@code LivingEntity#onClimbable}.
+	 */
+	public static boolean isClimbable(BlockState state) {
+		return !(state.getBlock() instanceof RopeLoggedCropBlock) || state.getValue(ROPELOGGED);
 	}
 
 	public boolean hasGoodCropConditions(LevelReader level, BlockPos pos) {

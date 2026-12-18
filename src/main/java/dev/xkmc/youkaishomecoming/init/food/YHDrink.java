@@ -136,10 +136,7 @@ public enum YHDrink implements IYHFluidHolder {
 	YHDrink(FoodType type, int color, List<EffectEntry> effs, TagKey<Item>... tags) {
 		this.color = color;
 		String name = name().toLowerCase(Locale.ROOT);
-		fluid = BottledFluid.water(name,
-						(p, s, f) -> new YHFluidType(p, s, f, this),
-						p -> new YHFluid(p, this))
-				.defaultLang().register();
+		fluid = BottledFluid.water(name, this).defaultLang().register();
 		folder = name.contains("tea") || name.contains("water") ? "drink" :
 				name.contains("juice") || tags.length > 0 && tags[0] == YHTagGen.WINE ? "wine" : "sake";
 		item = type.build(p -> new SakeBottleItem(fluid::getSource, p), "food/" + folder + "/",

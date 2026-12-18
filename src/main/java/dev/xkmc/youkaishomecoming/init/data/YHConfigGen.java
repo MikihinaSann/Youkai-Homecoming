@@ -8,21 +8,22 @@ import dev.xkmc.youkaishomecoming.content.item.fluid.YHFluidHandler;
 import dev.xkmc.youkaishomecoming.content.pot.table.item.ModelIngredientData;
 import dev.xkmc.youkaishomecoming.content.pot.table.model.VariantModelPart;
 import dev.xkmc.youkaishomecoming.init.YoukaisHomecoming;
+import dev.xkmc.youkaishomecoming.util.FluidUnits;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.fml.ModList;
 
 import java.util.LinkedHashMap;
 import java.util.concurrent.CompletableFuture;
 
 public class YHConfigGen extends ConfigDataProvider {
 
-	public YHConfigGen(DataGenerator generator, CompletableFuture<HolderLookup.Provider> pvd) {
-		super(generator, pvd, "Youkai Homecoming Config");
+	public YHConfigGen(PackOutput output, CompletableFuture<HolderLookup.Provider> pvd) {
+		super(output, pvd, "Youkai Homecoming Config");
 	}
 
 	@Override
@@ -39,13 +40,13 @@ public class YHConfigGen extends ConfigDataProvider {
 
 		YHFluidHandler.Config map = new YHFluidHandler.Config();
 		map.simpleFluidItems.put(Fluids.LAVA, new YHFluidHandler.Config.FluidItem(
-				Items.LAVA_BUCKET, 1000, 0xffCC4628));
+				Items.LAVA_BUCKET, FluidUnits.BUCKET, 0xffCC4628));
 		collector.add(YoukaisHomecoming.FLUID_MAP, YoukaisHomecoming.loc("vanilla"), map);
 
-		if (ModList.get().isLoaded(Create.ID)) {
+		if (FabricLoader.getInstance().isModLoaded(Create.ID)) {
 			map = new YHFluidHandler.Config();
 			map.simpleFluidItems.put(AllFluids.TEA.getSource(), new YHFluidHandler.Config.FluidItem(
-					AllItems.BUILDERS_TEA.get(), 250, 0xffCC7459));
+					AllItems.BUILDERS_TEA.get(), FluidUnits.mb(250), 0xffCC7459));
 			collector.add(YoukaisHomecoming.FLUID_MAP, ResourceLocation.fromNamespaceAndPath(Create.ID, "regular"), map);
 		}
 	}

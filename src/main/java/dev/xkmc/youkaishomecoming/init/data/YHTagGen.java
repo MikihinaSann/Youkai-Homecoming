@@ -9,16 +9,12 @@ import dev.xkmc.youkaishomecoming.init.food.YHTea;
 import dev.xkmc.youkaishomecoming.init.registrate.YHItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.fml.ModList;
-import sereneseasons.core.SereneSeasons;
 import vectorwing.farmersdelight.common.registry.ModBlocks;
 import vectorwing.farmersdelight.common.registry.ModItems;
 
@@ -99,9 +95,7 @@ public class YHTagGen {
 		pvd.addTag(FARMLAND_REDBEAN).add(Blocks.CLAY, Blocks.MUD, Blocks.COARSE_DIRT, ModBlocks.RICH_SOIL_FARMLAND.get());
 		pvd.addTag(FARMLAND_TEA).add(Blocks.GRASS_BLOCK, ModBlocks.RICH_SOIL.get());
 		pvd.addTag(CRAB_DIGABLE).add(Blocks.SAND, Blocks.GRAVEL);
-		if (ModList.get().isLoaded(SereneSeasons.MOD_ID)) {
-			SeasonCompat.genBlock(pvd);
-		}
+		SeasonCompat.genBlock(pvd);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -134,13 +128,12 @@ public class YHTagGen {
 		pvd.addTag(TEA_DARK).add(YHTea.DARK.leaves.get());
 		pvd.addTag(TEA_YELLOW).add(YHTea.YELLOW.leaves.get());
 		pvd.addTag(TEA).add(YHCrops.TEA.getFruits())
-				.addTags(TEA_GREEN, TEA_BLACK, TEA_WHITE, TEA_OOLONG, TEA_DARK, TEA_YELLOW);
+				.addTag(TEA_GREEN).addTag(TEA_BLACK).addTag(TEA_WHITE)
+				.addTag(TEA_OOLONG).addTag(TEA_DARK).addTag(TEA_YELLOW);
 
 		pvd.addTag(c("butter")).addTag(BUTTER);
 
-		if (ModList.get().isLoaded(SereneSeasons.MOD_ID)) {
-			SeasonCompat.genItem(pvd);
-		}
+		SeasonCompat.genItem(pvd);
 		for (var e : OPTIONAL_TAGS) {
 			e.accept(pvd);
 		}
@@ -148,15 +141,15 @@ public class YHTagGen {
 	}
 
 	public static TagKey<Item> item(String id) {
-		return ItemTags.create(YoukaisHomecoming.loc(id));
+		return TagKey.create(Registries.ITEM, YoukaisHomecoming.loc(id));
 	}
 
 	public static TagKey<Item> c(String id) {
-		return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", id));
+		return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", id));
 	}
 
 	public static TagKey<Block> block(String id) {
-		return BlockTags.create(YoukaisHomecoming.loc(id));
+		return TagKey.create(Registries.BLOCK, YoukaisHomecoming.loc(id));
 	}
 
 	public static TagKey<EntityType<?>> entity(String id) {

@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import io.github.fabricators_of_create.porting_lib.attributes.PortingLibAttributes;
 
 public class TunaEntity extends AbstractFish {
 
@@ -57,12 +57,12 @@ public class TunaEntity extends AbstractFish {
 		builder = builder.add(Attributes.ARMOR, 4);
 		builder = builder.add(Attributes.ATTACK_DAMAGE, 4);
 		builder = builder.add(Attributes.FOLLOW_RANGE, 16);
-		builder = builder.add(NeoForgeMod.SWIM_SPEED, 1.5);
+		builder = builder.add(PortingLibAttributes.SWIM_SPEED, 1.5);
 		return builder;
 	}
 
 	public float getSwimSpeed() {
-		return (float) getAttributeValue(NeoForgeMod.SWIM_SPEED) * (isAggressive() ? 0.03f : 0.02f);
+		return (float) getAttributeValue(PortingLibAttributes.SWIM_SPEED) * (isAggressive() ? 0.03f : 0.02f);
 	}
 
 	@Override

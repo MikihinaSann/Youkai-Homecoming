@@ -33,7 +33,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.registry.ModSounds;
 
@@ -83,7 +83,8 @@ public class CuisineBoardBlock implements UseItemOnBlockMethod, ShapeBlockMethod
 						return ItemInteractionResult.SUCCESS;
 					}
 					boolean withCont = stack.is(YHTagGen.PLACE_WITH_CONTAINER);
-					ItemStack cont = stack.getCraftingRemainingItem();
+					ItemStack cont = stack.getItem().hasCraftingRemainingItem() ?
+							new ItemStack(stack.getItem().getCraftingRemainingItem()) : ItemStack.EMPTY;
 					stack.shrink(cost);
 					if (!withCont && !cont.isEmpty()) {
 						player.getInventory().placeItemBackInInventory(cont.copyWithCount(cost));

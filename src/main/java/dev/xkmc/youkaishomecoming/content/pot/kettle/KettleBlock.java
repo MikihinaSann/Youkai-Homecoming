@@ -9,6 +9,7 @@ import dev.xkmc.l2modularblock.one.ShapeBlockMethod;
 import dev.xkmc.l2modularblock.type.BlockMethod;
 import dev.xkmc.youkaishomecoming.content.item.fluid.IYHFluidItem;
 import dev.xkmc.youkaishomecoming.content.item.fluid.YHFluidHandler;
+import dev.xkmc.youkaishomecoming.content.item.food.DynamicFoodItem;
 import dev.xkmc.youkaishomecoming.content.item.food.YHDrinkItem;
 import dev.xkmc.youkaishomecoming.content.pot.base.FluidItemTile;
 import dev.xkmc.youkaishomecoming.init.data.TagRef;
@@ -39,7 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import io.github.fabricators_of_create.porting_lib.models.generators.ModelFile;
 import vectorwing.farmersdelight.common.block.CookingPotBlock;
 import vectorwing.farmersdelight.common.block.state.CookingPotSupport;
 import vectorwing.farmersdelight.common.tag.ModTags;
@@ -110,7 +111,7 @@ public class KettleBlock implements
 					}
 				}
 				return ItemInteractionResult.SUCCESS;
-			} else if (stack.getItem() instanceof YHDrinkItem && stack.getFoodProperties(player) != null) {
+			} else if (stack.getItem() instanceof YHDrinkItem && DynamicFoodItem.get(stack, player) != null) {
 				return FluidItemTile.addItem(be, stack, level, pos);
 			} else {
 				return FluidItemTile.addFluidOrItem(be, stack, level, pos, player, hand, hit);
@@ -122,7 +123,7 @@ public class KettleBlock implements
 
 	@Override
 	public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> list, TooltipFlag pFlag) {
-		var fluid = pStack.get(YHItems.DC_FLUID);
+		var fluid = YHItems.DC_FLUID.get(pStack);
 		if (fluid != null && !fluid.stack().isEmpty() && YHFluidHandler.of(fluid.stack()) instanceof IYHFluidItem sake) {
 			list.add(sake.toStack(fluid.stack()).getHoverName());
 		}

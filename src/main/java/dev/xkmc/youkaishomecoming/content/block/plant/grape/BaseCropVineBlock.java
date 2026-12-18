@@ -23,8 +23,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.event.EventHooks;
+import net.minecraft.world.level.GameRules;
 import org.jetbrains.annotations.Nullable;
 import vectorwing.farmersdelight.common.registry.ModSounds;
 
@@ -112,9 +111,8 @@ public abstract class BaseCropVineBlock extends BushBlock implements Harvestable
 			if (!natural) {
 				doGrowth(state, setter, pos, random);
 				return true;
-			} else if (CommonHooks.canCropGrow(setter, pos, state, random.nextFloat() < speed)) {
+			} else if (random.nextFloat() < speed) {
 				setter.setBlock(pos, state.setValue(getAgeProperty(), age + 1), 2);
-				CommonHooks.fireCropGrowPost(setter, pos, state);
 				return true;
 			}
 		}
@@ -136,7 +134,7 @@ public abstract class BaseCropVineBlock extends BushBlock implements Harvestable
 	}
 
 	public void entityInside(BlockState state, Level level, BlockPos pos, Entity e) {
-		if (e instanceof Ravager && EventHooks.canEntityGrief(level, e)) {
+		if (e instanceof Ravager && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
 			level.destroyBlock(pos, true, e);
 		}
 		super.entityInside(state, level, pos, e);
