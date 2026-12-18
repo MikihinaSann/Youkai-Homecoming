@@ -10,7 +10,7 @@
       "tag": "c:crops/redbean"
     },
     {
-      "type": "l2core:potion",
+      "fabric:type": "l2core:potion",
       "potion": "minecraft:water"
     },
     {

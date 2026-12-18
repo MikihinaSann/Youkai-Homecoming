@@ -9,11 +9,11 @@
     }
   ],
   "inputFluid": {
-    "amount": 1000,
+    "amount": 81000,
     "id": "youkaisfeasts:white_grape_juice"
   },
   "outputFluid": {
-    "amount": 1000,
+    "amount": 81000,
     "id": "youkaisfeasts:champagne"
   },
   "results": [],

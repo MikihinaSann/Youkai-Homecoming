@@ -4,6 +4,9 @@
     "minecraft:meadow",
     "minecraft:cherry_grove",
     "minecraft:grove",
-    "#minecraft:is_mountain"
+    {
+      "id": "#minecraft:is_mountain",
+      "required": false
+    }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "simpleFluidItems": {
     "create:tea": {
-      "amount": 250,
+      "amount": 20250,
       "color": -3378087,
       "item": "create:builders_tea"
     }

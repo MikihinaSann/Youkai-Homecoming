@@ -1,8 +1,14 @@
 {
   "values": [
     "minecraft:dark_forest",
-    "#minecraft:is_jungle",
-    "#c:is_swamp",
+    {
+      "id": "#minecraft:is_jungle",
+      "required": false
+    },
+    {
+      "id": "#c:is_swamp",
+      "required": false
+    },
     "#youkaisfeasts:youkai_biomes"
   ]
 }

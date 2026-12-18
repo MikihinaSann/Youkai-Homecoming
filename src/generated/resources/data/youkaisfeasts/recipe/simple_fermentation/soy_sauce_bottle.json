@@ -15,11 +15,11 @@
     }
   ],
   "inputFluid": {
-    "amount": 1000,
+    "amount": 81000,
     "id": "minecraft:water"
   },
   "outputFluid": {
-    "amount": 1000,
+    "amount": 81000,
     "id": "youkaisfeasts:soy_sauce"
   },
   "results": [],

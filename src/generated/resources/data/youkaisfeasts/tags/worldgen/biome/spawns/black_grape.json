@@ -1,7 +1,13 @@
 {
   "values": [
-    "#c:is_tree/coniferous",
-    "#minecraft:is_taiga",
+    {
+      "id": "#c:is_tree/coniferous",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_taiga",
+      "required": false
+    },
     "youkaisfeasts:sakura_taiga"
   ]
 }

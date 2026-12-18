@@ -1,8 +1,10 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "create"
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
     }
   ],
   "type": "create:mixing",
@@ -19,7 +21,7 @@
   ],
   "results": [
     {
-      "amount": 500,
+      "amount": 40500,
       "id": "youkaisfeasts:mayonnaise"
     }
   ]

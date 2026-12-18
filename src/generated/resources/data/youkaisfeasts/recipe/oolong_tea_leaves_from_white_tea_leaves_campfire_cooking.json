@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "youkaisfeasts:white_tea_leaves"
+  },
+  "result": {
+    "id": "youkaisfeasts:oolong_tea_leaves"
+  }
+}

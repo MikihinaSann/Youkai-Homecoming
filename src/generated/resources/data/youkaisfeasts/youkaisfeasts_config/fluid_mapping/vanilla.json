@@ -1,7 +1,7 @@
 {
   "simpleFluidItems": {
     "minecraft:lava": {
-      "amount": 1000,
+      "amount": 81000,
       "color": -3389912,
       "item": "minecraft:lava_bucket"
     }

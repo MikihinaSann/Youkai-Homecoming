@@ -1,6 +1,12 @@
 {
   "values": [
-    "#minecraft:is_river",
-    "#c:is_swamp"
+    {
+      "id": "#minecraft:is_river",
+      "required": false
+    },
+    {
+      "id": "#c:is_swamp",
+      "required": false
+    }
   ]
 }

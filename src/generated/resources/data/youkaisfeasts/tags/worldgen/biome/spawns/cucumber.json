@@ -1,6 +1,9 @@
 {
   "values": [
-    "#c:is_tree/coniferous",
+    {
+      "id": "#c:is_tree/coniferous",
+      "required": false
+    },
     "youkaisfeasts:sakura_taiga"
   ]
 }

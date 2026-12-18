@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "youkaisfeasts:raw_lamprey_fillet"
+  },
+  "result": {
+    "id": "youkaisfeasts:roasted_lamprey_fillet"
+  }
+}
