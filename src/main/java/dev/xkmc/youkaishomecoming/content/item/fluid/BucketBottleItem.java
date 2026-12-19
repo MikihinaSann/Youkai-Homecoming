@@ -45,7 +45,7 @@ public class BucketBottleItem extends BlockItem implements DynamicFoodItem {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		var stack = player.getItemInHand(hand);
-		var food = getFoodProperties(stack, player);
+		var food = dynamicFood(stack, player);
 		if (food == null || food == SlipBottleItem.NONE || food.effects().isEmpty())
 			return InteractionResultHolder.pass(stack);
 		if (player.canEat(food.canAlwaysEat())) {
@@ -65,7 +65,7 @@ public class BucketBottleItem extends BlockItem implements DynamicFoodItem {
 		var other = stack.getCount() == 1 ? ItemStack.EMPTY : stack.split(stack.getCount() - 1);
 		var slip = new SlipFluidWrapper(stack);
 		var fluid = slip.getFluid();
-		var food = getFoodProperties(stack, user);
+		var food = dynamicFood(stack, user);
 		if (food != null) user.eat(level, stack, food);
 		slip.getContainer().setCount(1);
 		slip.setFluid(fluid);
@@ -90,7 +90,7 @@ public class BucketBottleItem extends BlockItem implements DynamicFoodItem {
 	}
 
 	@Override
-	public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
+	public @Nullable FoodProperties dynamicFood(ItemStack stack, @Nullable LivingEntity entity) {
 		var food = DynamicFoodItem.get(fluid.asStack(1), entity);
 		if (food == null || food == SlipBottleItem.NONE) return SlipBottleItem.NONE;
 		var builder = new FoodProperties.Builder();

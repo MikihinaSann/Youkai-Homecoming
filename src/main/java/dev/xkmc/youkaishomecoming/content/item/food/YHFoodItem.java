@@ -35,7 +35,7 @@ public class YHFoodItem extends Item implements DynamicFoodItem {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		var food = getFoodProperties(stack, player);
+		var food = dynamicFood(stack, player);
 		if (food == null) return InteractionResultHolder.pass(stack);
 		if (player.canEat(food.canAlwaysEat())) {
 			player.startUsingItem(hand);
@@ -46,7 +46,7 @@ public class YHFoodItem extends Item implements DynamicFoodItem {
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity consumer) {
-		var food = getFoodProperties(stack, consumer);
+		var food = dynamicFood(stack, consumer);
 		return food != null ? consumer.eat(level, stack, food) : stack;
 	}
 

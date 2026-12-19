@@ -20,7 +20,7 @@ public class YHDrinkItem extends YHFoodItem {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		var food = getFoodProperties(stack, player);
+		var food = dynamicFood(stack, player);
 		if (food != null) {
 			var drunk = player.getEffect(YHEffects.DRUNK);
 			boolean isSober = player.hasEffect(YHEffects.SOBER);
@@ -43,7 +43,7 @@ public class YHDrinkItem extends YHFoodItem {
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack stack, Level worldIn, LivingEntity consumer) {
-		var food = getFoodProperties(stack, consumer);
+		var food = dynamicFood(stack, consumer);
 		MobEffectInstance ins = consumer.getEffect(YHEffects.DRUNK);
 		if (food != null && ins != null) {
 			for (var e : food.effects()) {

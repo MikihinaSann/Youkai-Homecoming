@@ -67,14 +67,14 @@ public class SlipBottleItem extends YHDrinkItem {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		var stack = player.getItemInHand(hand);
-		var food = getFoodProperties(stack, player);
+		var food = dynamicFood(stack, player);
 		if (food == null || food == NONE)
 			return InteractionResultHolder.pass(stack);
 		return super.use(level, player, hand);
 	}
 
 	@Override
-	public @Nullable FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
+	public @Nullable FoodProperties dynamicFood(ItemStack stack, @Nullable LivingEntity entity) {
 		var fluid = getFluid(stack);
 		if (fluid.isEmpty()) return NONE;
 		if (YHFluidHandler.of(fluid) instanceof IYHFluidItem sake) {
@@ -141,7 +141,7 @@ public class SlipBottleItem extends YHDrinkItem {
 			long amount = fluid.getAmount();
 			if (amount % SIP == 0 && amount > 0 && amount < FluidUnits.BUCKET)
 				list.add(YHLangData.FLASK_USE.get(amount / SIP, FluidUnits.BUCKET / SIP));
-			if (getFoodProperties(stack, null) != NONE) {
+			if (dynamicFood(stack, null) != NONE) {
 				list.add(YHLangData.FLASK_INFO_DRINK.get());
 			} else {
 				list.add(YHLangData.FLASK_INFO_SAUCE.get());
