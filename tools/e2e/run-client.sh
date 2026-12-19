@@ -6,7 +6,7 @@ stop_game; sleep 3
 rm -rf "run/client/saves/New World"
 LOG=run/e2e-client.log
 mkdir -p run
-MCP_ROGAL_PORT=38080 ./gradlew runClient --console=plain > "$LOG" 2>&1 &
+MCP_ROGAL_PORT=38080 ./gradlew runClient -Pdev_compat --console=plain > "$LOG" 2>&1 &
 if ! wait_started "$LOG" 600; then echo "CLIENT DID NOT START"; tail -40 "$LOG"; stop_game; exit 1; fi
 sleep 12
 python -I tools/e2e/client_test.py

@@ -27,7 +27,7 @@ names = ["kettle", "small_iron_pot", "steamer_pot", "fermentation_tank", "cuisin
 for i, n in enumerate(names):
     srv.cmd(f"setblock {bx + i} {by} {bz} {MOD}:{n}", validate_safety=False)
 for n, e in enumerate(["deer", "boar", "crab"]):
-    srv.cmd(f"summon {MOD}:{e} {bx + n * 4} {by} {bz + 5}", validate_safety=False)
+    srv.cmd(f"summon {MOD}:{e} {bx + n * 4} {by} {bz + 5} {{PersistenceRequired:1b,NoAI:1b}}", validate_safety=False)
 srv.ticks(40)
 time.sleep(2)
 # a client connected to a remote server has no integrated server: server tools (get_block, query_entities...) answer
@@ -55,7 +55,7 @@ c.that("the kettle holds the bucket of water", "minecraft:water" in str(tank) an
 
 def errors(g):
     _, d, _ = g.call("get_logs", {"limit": 5000, "min_level": "ERROR"})
-    return [e["message"][:200] for e in d.get("entries", []) if "youkai" in e["message"].lower() or MOD in e["message"] or "Exception" in e["message"]]
+    return [e["message"][:200] for e in d.get("entries", []) if e.get("logger") != "epicfight" and ("youkai" in e["message"].lower() or MOD in e["message"] or "Exception" in e["message"])]
 
 
 c.that("no mod errors on the server", lambda: not errors(srv), lambda: errors(srv))

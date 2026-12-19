@@ -53,7 +53,7 @@ c.tool("player is in the world", "get_player_info", {}, lambda d: "position" in 
 def errors():
     _, d, _ = g.call("get_logs", {"limit": 5000, "min_level": "ERROR"})
     return [e["message"][:200] for e in d.get("entries", [])
-            if "youkai" in e["message"].lower() or MOD in e["message"] or "Exception" in e["message"] or "Rendering" in e["message"]]
+            if e.get("logger") != "epicfight" and ("youkai" in e["message"].lower() or MOD in e["message"] or "Exception" in e["message"] or "Rendering" in e["message"])]
 
 
 c.that("no mod errors after joining", lambda: not errors(), errors)

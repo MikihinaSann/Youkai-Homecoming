@@ -21,3 +21,5 @@ Notes
   casing afterwards). Create recipes (`recipe/filling|emptying|mixing`) are only generated when Create is loaded
   during datagen; they are not part of the checked-in data yet.
 - `tools/javac-check.sh` is a lock-free compile check (`./gradlew writeJavacArgs` first).
+
+`run-client.sh` and `run-multiplayer.sh` pass `-Pdev_compat`, which loads the sibling `../neoforge-compat` build (plus Trinkets and Epic Fight, which it needs) so the tests run in the environment players use. `run-server.sh` leaves it off: Trinkets kicks the mcp-rogal fake players it relies on.
